@@ -10,8 +10,8 @@ android {
         applicationId "com.lau.iptv"
         minSdk 21
         targetSdk 34
-        versionCode 32
-        versionName "1.30"
+        versionCode 34
+        versionName "1.32"
     }
 
     buildTypes {

@@ -5,8 +5,6 @@ http://204.12.221.218:8181/3m1080p/cctv1.m3u8
 http://204.12.221.218:8181/3m1080p/cctv2.m3u8
 #EXTINF:-1 tvg-name="CCTV-2" tvg-logo="https://live.fanmingming.com/tv/CCTV2.png" group-title="央视",CCTV-2
 http://198.204.228.26/live/cctv2hd.m3u8
-#EXTINF:-1 tvg-name="CCTV-2" tvg-logo="https://live.fanmingming.com/tv/CCTV2.png" group-title="央视",CCTV-2
-rtsp://61.135.88.136/PLTV/88888892/224/3221226036/10000100000000060000000000285832_0.smil
 #EXTINF:-1 tvg-name="CCTV-3" tvg-logo="https://live.fanmingming.com/tv/CCTV3.png" group-title="央视",CCTV-3
 http://38.75.136.137:98/gslb/dsdqpub/cctv3hd.m3u8?auth=testpub
 #EXTINF:-1 tvg-name="CCTV-3" tvg-logo="https://live.fanmingming.com/tv/CCTV3.png" group-title="央视",CCTV-3
@@ -31,20 +29,20 @@ http://74.91.26.218:82/live/cctv8hd.m3u8
 http://38.75.136.137:98/gslb/dsdqpub/cctv9hd.m3u8?auth=testpub
 #EXTINF:-1 tvg-name="CCTV-9" tvg-logo="https://live.fanmingming.com/tv/CCTV9.png" group-title="央视",CCTV-9
 http://107.150.60.122/live/cctv9hd.m3u8
-#EXTINF:-1 tvg-name="CCTV-9" tvg-logo="https://live.fanmingming.com/tv/CCTV9.png" group-title="央视",CCTV-9
-rtsp://61.135.88.136/PLTV/88888892/224/3221226038/10000100000000060000000000285834_0.smil
 #EXTINF:-1 tvg-name="CCTV-11" tvg-logo="https://live.fanmingming.com/tv/CCTV11.png" group-title="央视",CCTV-11
-rtsp://61.135.88.136/PLTV/88888892/224/3221226086/10000100000000060000000000753288_0.smil
+http://107.150.60.122/live/cctv11hd.m3u8
+#EXTINF:-1 tvg-name="CCTV-11" tvg-logo="https://live.fanmingming.com/tv/CCTV11.png" group-title="央视",CCTV-11
+http://74.91.26.218:82/live/cctv11hd.m3u8
 #EXTINF:-1 tvg-name="CCTV-12" tvg-logo="https://live.fanmingming.com/tv/CCTV12.png" group-title="央视",CCTV-12
 http://107.150.60.122/live/cctv12hd.m3u8
 #EXTINF:-1 tvg-name="CCTV-14" tvg-logo="https://live.fanmingming.com/tv/CCTV14.png" group-title="央视",CCTV-14
 http://204.12.221.218:8181/3m1080p/cctv14.m3u8
 #EXTINF:-1 tvg-name="CCTV-15" tvg-logo="https://live.fanmingming.com/tv/CCTV15.png" group-title="央视",CCTV-15
-rtsp://61.135.88.136/PLTV/88888892/224/3221226099/10000100000000060000000000753287_0.smil
+http://107.150.60.122/live/cctv15hd.m3u8
+#EXTINF:-1 tvg-name="CCTV-15" tvg-logo="https://live.fanmingming.com/tv/CCTV15.png" group-title="央视",CCTV-15
+http://74.91.26.218:82/live/cctv15hd.m3u8
 #EXTINF:-1 tvg-name="CCTV-16" tvg-logo="https://live.fanmingming.com/tv/CCTV16.png" group-title="央视",CCTV-16
 http://204.12.221.218:8181/3m1080p/cctv16.m3u8
-#EXTINF:-1 tvg-name="CCTV-16" tvg-logo="https://live.fanmingming.com/tv/CCTV16.png" group-title="央视",CCTV-16
-rtsp://61.135.88.136/PLTV/88888892/224/3221226148/10000100000000060000000001234273_0.smil
 #EXTINF:-1 tvg-name="CCTV-17" tvg-logo="https://live.fanmingming.com/tv/CCTV17.png" group-title="央视",CCTV-17
 http://204.12.221.218:8181/3m1080p/cctv17.m3u8
 #EXTINF:-1 tvg-name="CGTN" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/CGTN.svg/960px-CGTN.svg.png" group-title="央视",CGTN
@@ -58,27 +56,21 @@ http://23.237.104.106:8080/USA_NBA/index.m3u8
 #EXTINF:-1 tvg-name="Fox Sports 1" group-title="体育" tvg-logo="https://i.imgur.com/k0h15MS.png",Fox Sports 1
 http://85.237.89.160:9590/usa-s/FOX-SPORTS-1/index.m3u8
 #EXTINF:-1 tvg-name="东南卫视" group-title="卫视" tvg-logo="https://live.fanmingming.com/tv/%E4%B8%9C%E5%8D%97%E5%8D%AB%E8%A7%86.png",东南卫视
-rtsp://61.135.88.136/PLTV/88888892/224/3221226101/10000100000000060000000000793946_0.smil
+http://107.150.60.122/live/dnwshd.m3u8
 #EXTINF:-1 tvg-name="东方卫视" group-title="卫视" tvg-logo="https://live.fanmingming.com/tv/%E4%B8%9C%E6%96%B9%E5%8D%AB%E8%A7%86.png",东方卫视
 http://38.75.136.137:98/gslb/dsdqbv/dfwshd.m3u8?auth=test20251009
 #EXTINF:-1 tvg-name="人间卫视" group-title="卫视" tvg-logo="https://live.fanmingming.com/tv/%E4%BA%BA%E9%97%B4%E5%8D%AB%E8%A7%86.png",人间卫视
 https://5ddce30eb4b55.streamlock.net/bltvhd/bltv1/chunklist_w511254805.m3u8
-#EXTINF:-1 tvg-name="内蒙古卫视" group-title="卫视" tvg-logo="https://live.fanmingming.com/tv/%E5%86%85%E8%92%99%E5%8F%A4%E5%8D%AB%E8%A7%86.png",内蒙古卫视
-rtsp://61.135.88.136/PLTV/88888892/224/3221226225/422332751.smil
-#EXTINF:-1 tvg-name="吉林卫视" group-title="卫视" tvg-logo="https://live.fanmingming.com/tv/%E5%90%89%E6%9E%97%E5%8D%AB%E8%A7%86.png",吉林卫视
-rtsp://61.135.88.136/PLTV/88888892/224/3221226161/10000100000000060000000001233339_0.smil
 #EXTINF:-1 tvg-name="吉林卫视" group-title="卫视" tvg-logo="https://live.fanmingming.com/tv/%E5%90%89%E6%9E%97%E5%8D%AB%E8%A7%86.png",吉林卫视
 http://63.141.230.178:82/gslb/zbdq5.m3u8?id=jlwshd
 #EXTINF:-1 tvg-name="吉林卫视" group-title="卫视" tvg-logo="https://live.fanmingming.com/tv/%E5%90%89%E6%9E%97%E5%8D%AB%E8%A7%86.png",吉林卫视
 http://107.150.60.122/live/jlwshd.m3u8
 #EXTINF:-1 tvg-name="四川卫视" group-title="卫视" tvg-logo="https://live.fanmingming.com/tv/%E5%9B%9B%E5%B7%9D%E5%8D%AB%E8%A7%86.png",四川卫视
-rtsp://61.135.88.136/PLTV/88888892/224/3221226221/422332212.smil
+http://107.150.60.122/live/scwshd.m3u8
 #EXTINF:-1 tvg-name="大湾区卫视" group-title="卫视" tvg-logo="https://live.fanmingming.com/tv/%E5%A4%A7%E6%B9%BE%E5%8C%BA%E5%8D%AB%E8%A7%86.png",大湾区卫视
 http://63.141.230.178:82/gslb/zbdq5.m3u8?id=nfws
 #EXTINF:-1 tvg-name="大湾区卫视" group-title="卫视" tvg-logo="https://live.fanmingming.com/tv/%E5%A4%A7%E6%B9%BE%E5%8C%BA%E5%8D%AB%E8%A7%86.png",大湾区卫视
 http://198.204.228.26/live/nfws.m3u8
-#EXTINF:-1 tvg-name="天津卫视" group-title="卫视" tvg-logo="https://live.fanmingming.com/tv/%E5%A4%A9%E6%B4%A5%E5%8D%AB%E8%A7%86.png",天津卫视
-rtsp://61.135.88.136/PLTV/88888892/224/3221225984/10000100000000060000000000176931_0.smil
 #EXTINF:-1 tvg-name="天津卫视" group-title="卫视" tvg-logo="https://live.fanmingming.com/tv/%E5%A4%A9%E6%B4%A5%E5%8D%AB%E8%A7%86.png",天津卫视
 http://63.141.230.178:82/gslb/zbdq5.m3u8?id=tjwshd
 #EXTINF:-1 tvg-name="天津卫视" group-title="卫视" tvg-logo="https://live.fanmingming.com/tv/%E5%A4%A9%E6%B4%A5%E5%8D%AB%E8%A7%86.png",天津卫视
@@ -106,13 +98,9 @@ http://63.141.230.178:82/gslb/zbdq5.m3u8?id=xjws
 #EXTINF:-1 tvg-name="江苏卫视" group-title="卫视" tvg-logo="https://live.fanmingming.com/tv/%E6%B1%9F%E8%8B%8F%E5%8D%AB%E8%A7%86.png",江苏卫视
 http://107.150.60.122/live/jswshd.m3u8
 #EXTINF:-1 tvg-name="江西卫视" group-title="卫视" tvg-logo="https://live.fanmingming.com/tv/%E6%B1%9F%E8%A5%BF%E5%8D%AB%E8%A7%86.png",江西卫视
-rtsp://61.135.88.136/PLTV/88888892/224/3221226136/10000100000000060000000001103865_0.smil
-#EXTINF:-1 tvg-name="江西卫视" group-title="卫视" tvg-logo="https://live.fanmingming.com/tv/%E6%B1%9F%E8%A5%BF%E5%8D%AB%E8%A7%86.png",江西卫视
 http://107.150.60.122/live/jxwshd.m3u8
 #EXTINF:-1 tvg-name="河北卫视" group-title="卫视" tvg-logo="https://live.fanmingming.com/tv/%E6%B2%B3%E5%8C%97%E5%8D%AB%E8%A7%86.png",河北卫视
 http://63.141.230.178:82/gslb/zbdq5.m3u8?id=hewshd
-#EXTINF:-1 tvg-name="河南卫视" group-title="卫视" tvg-logo="https://live.fanmingming.com/tv/%E6%B2%B3%E5%8D%97%E5%8D%AB%E8%A7%86.png",河南卫视
-rtsp://61.135.88.136/PLTV/88888892/224/3221226156/10000100000000060000000001276309_0.smil
 #EXTINF:-1 tvg-name="浙江卫视" group-title="卫视" tvg-logo="https://live.fanmingming.com/tv/%E6%B5%99%E6%B1%9F%E5%8D%AB%E8%A7%86.png",浙江卫视
 http://ali-m-l.cztv.com/channels/lantian/channel01/1080p.m3u8
 #EXTINF:-1 tvg-name="浙江卫视" group-title="卫视" tvg-logo="https://live.fanmingming.com/tv/%E6%B5%99%E6%B1%9F%E5%8D%AB%E8%A7%86.png",浙江卫视
@@ -132,11 +120,7 @@ http://107.150.60.122/live/gzwshd.m3u8
 #EXTINF:-1 tvg-name="贵州卫视" group-title="卫视" tvg-logo="https://live.fanmingming.com/tv/%E8%B4%B5%E5%B7%9E%E5%8D%AB%E8%A7%86.png",贵州卫视
 http://204.12.221.218:8181/3m1080p/gzws.m3u8
 #EXTINF:-1 tvg-name="重庆卫视" group-title="卫视" tvg-logo="https://live.fanmingming.com/tv/%E9%87%8D%E5%BA%86%E5%8D%AB%E8%A7%86.png",重庆卫视
-rtsp://61.135.88.136/PLTV/88888892/224/3221226147/10000100000000060000000001103866_0.smil
-#EXTINF:-1 tvg-name="重庆卫视" group-title="卫视" tvg-logo="https://live.fanmingming.com/tv/%E9%87%8D%E5%BA%86%E5%8D%AB%E8%A7%86.png",重庆卫视
 http://107.150.60.122/live/cqwshd.m3u8
-#EXTINF:-1 tvg-name="陕西卫视" group-title="卫视" tvg-logo="https://live.fanmingming.com/tv/%E9%99%95%E8%A5%BF%E5%8D%AB%E8%A7%86.png",陕西卫视
-rtsp://61.135.88.136/PLTV/88888892/224/3221226223/422332704.smil
 #EXTINF:-1 tvg-name="陕西卫视" group-title="卫视" tvg-logo="https://live.fanmingming.com/tv/%E9%99%95%E8%A5%BF%E5%8D%AB%E8%A7%86.png",陕西卫视
 http://107.150.60.122/live/snwshd.m3u8
 #EXTINF:-1 tvg-name="陕西卫视" group-title="卫视" tvg-logo="https://live.fanmingming.com/tv/%E9%99%95%E8%A5%BF%E5%8D%AB%E8%A7%86.png",陕西卫视
@@ -150,7 +134,9 @@ http://38.75.136.137:98/gslb/dsdqbv/cctv5p.m3u8?auth=test20251009
 #EXTINF:-1 tvg-name="央视台球" group-title="体育" tvg-logo="https://live.fanmingming.com/tv/%E5%A4%AE%E8%A7%86%E5%8F%B0%E7%90%83.png",央视台球
 http://107.150.60.122/live/ystq.m3u8
 #EXTINF:-1 tvg-name="广东体育" group-title="体育" tvg-logo="https://live.fanmingming.com/tv/%E5%B9%BF%E4%B8%9C%E4%BD%93%E8%82%B2.png",广东体育
-http://38.75.136.137:98/gslb/dsdqpub/gdty.m3u8?auth=testpub
+http://198.204.228.26/live/gdty.m3u8
+#EXTINF:-1 tvg-name="广东体育" group-title="体育" tvg-logo="https://live.fanmingming.com/tv/%E5%B9%BF%E4%B8%9C%E4%BD%93%E8%82%B2.png",广东体育
+http://74.91.26.218:82/live/gdty.m3u8
 #EXTINF:-1 tvg-name="天津体育" group-title="体育" tvg-logo="https://live.fanmingming.com/tv/天津卫视.png",天津体育
 http://38.75.136.137:98/gslb/dsdqpub/tjtv5.m3u8?auth=testpub
 #EXTINF:-1 tvg-name="Arena Sport 1" group-title="体育",Arena Sport 1
@@ -161,104 +147,52 @@ https://imn-live.esite-lab.com/hls/iraqia-sports-1.m3u8
 http://88.212.15.50/live/test_arenasport_dva/playlist.m3u8
 #EXTINF:-1 tvg-name="Canal+ Sport (France) (1080p) [Geo-blocked]" group-title="体育",Canal+ Sport (France) (1080p) [Geo-blocked]
 http://tv.streambox.fr/live/testlivestream/testlivestream/31.m3u8
-#EXTINF:-1 tvg-name="Canal+ Sport 7 SK" group-title="体育",Canal+ Sport 7 SK
-http://rpprod.hbbtv.cdn.cra.cz:8080/hbbTV/cme-sk-canal-plus-sport7/live_fullhd?offsetSeconds=0
-#EXTINF:-1 tvg-name="Canal+ Sport 4 SK" group-title="体育",Canal+ Sport 4 SK
-http://rpprod.hbbtv.cdn.cra.cz:8080/hbbTV/cme-sk-canal-plus-sport4/live_fullhd?offsetSeconds=0
-#EXTINF:-1 tvg-name="Canal+ Sport SK" group-title="体育",Canal+ Sport SK
-http://rpprod.hbbtv.cdn.cra.cz:8080/hbbTV/cme-sk-canal-plus-sport/live_fullhd?offsetSeconds=0
 #EXTINF:-1 tvg-name="CT Sport (720p)" group-title="体育" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/%C4%8CT_sport_logo.png/960px-%C4%8CT_sport_logo.png",CT Sport (720p)
 http://88.212.15.50/live/test_ctsport_25p/playlist.m3u8
-#EXTINF:-1 tvg-name="DiviSport (1080p)" group-title="体育" tvg-logo="https://i.logos-download.com/114030/29915-s5120-904df224e4c030fefcc45adda448b6e8.png/DiviSport_Logo_2023-s5120.png",DiviSport (1080p)
-http://stream.mcquack.net/457/index.m3u8
-#EXTINF:-1 tvg-name="Dynamo Kyiv TV (1080p)" group-title="体育",Dynamo Kyiv TV (1080p)
-http://stream.mcquack.net/396/index.m3u8
 #EXTINF:-1 tvg-name="Eleven Sports 1" group-title="体育" tvg-logo="https://i.imgur.com/AOu4FXH.png",Eleven Sports 1
 http://92.114.85.87:8002/play/a00e/index.m3u8
 #EXTINF:-1 tvg-name="Eleven Sports 3 (1080p)" group-title="体育" tvg-logo="https://i.imgur.com/bWjGol4.png",Eleven Sports 3 (1080p)
 http://92.114.85.87:8002/play/a00g/index.m3u8
-#EXTINF:-1 tvg-name="Equalympic (1080p)" group-title="体育",Equalympic (1080p)
-http://stream.mcquack.net/485/index.m3u8
 #EXTINF:-1 tvg-name="Eleven Sports 2 (1080p)" group-title="体育" tvg-logo="https://i.imgur.com/bTIRgqG.png",Eleven Sports 2 (1080p)
 http://92.114.85.87:8002/play/a00f/index.m3u8
 #EXTINF:-1 tvg-name="ESPN 2 (United States) HD (720p)" group-title="体育",ESPN 2 (United States) HD (720p)
 http://85.237.89.160:9590/usa-s/ESPN-2-HD/index.m3u8
-#EXTINF:-1 tvg-name="ESPN 2 Latin America Colombia (1080p)" group-title="体育",ESPN 2 Latin America Colombia (1080p)
-http://190.61.47.54:8000/play/a005/index.m3u8
 #EXTINF:-1 tvg-name="ESPN 4 (Brazil) (1080p)" group-title="体育",ESPN 4 (Brazil) (1080p)
 http://181.78.197.59:8000/play/a07n/index.m3u8
 #EXTINF:-1 tvg-name="ESPN (Brazil) (1080p)" group-title="体育",ESPN (Brazil) (1080p)
 http://181.78.197.59:8000/play/a07z/index.m3u8
 #EXTINF:-1 tvg-name="ESPN (United States) HD (720p)" group-title="体育",ESPN (United States) HD (720p)
 http://85.237.89.160:9590/usa-s/ESPN-HD/index.m3u8
-#EXTINF:-1 tvg-name="ESPN Latin America Colombia (1080p)" group-title="体育",ESPN Latin America Colombia (1080p)
-http://190.61.47.54:8000/play/a004/index.m3u8
 #EXTINF:-1 tvg-name="ESPN Latin America Mexico (1080p)" group-title="体育",ESPN Latin America Mexico (1080p)
 http://168.228.44.241:9997/play/a06p/index.m3u8
-#EXTINF:-1 tvg-name="ESPN Premium HD (1080p)" group-title="体育",ESPN Premium HD (1080p)
-http://158.172.155.130:8000/play/a0ao/index.m3u8
 #EXTINF:-1 tvg-name="ESPNU HD (720p)" group-title="体育",ESPNU HD (720p)
 http://85.237.89.160:9590/usa-s/ESPN-U-HD/index.m3u8
-#EXTINF:-1 tvg-name="Eurosport 1 Portugal" group-title="体育",Eurosport 1 Portugal
-http://185.228.163.146:8000/play/a03z/index.m3u8
 #EXTINF:-1 tvg-name="Eurosport 1 Romania" group-title="体育",Eurosport 1 Romania
 http://89.44.231.73:7000/eurosport
 #EXTINF:-1 tvg-name="Eurosport 2 Germany" group-title="体育",Eurosport 2 Germany
 http://46.244.99.71:8181/stream/74/index.m3u8
-#EXTINF:-1 tvg-name="Eurosport 2 Portugal" group-title="体育",Eurosport 2 Portugal
-http://185.228.163.146:8000/play/a048/index.m3u8
 #EXTINF:-1 tvg-name="Eurosport 2 Romania" group-title="体育",Eurosport 2 Romania
 http://89.44.231.73:7000/eurosport2
 #EXTINF:-1 tvg-name="Eurosport 4K Czechia" group-title="体育",Eurosport 4K Czechia
 http://88.212.15.50/live/esp_4k_atk/playlist.m3u8
 #EXTINF:-1 tvg-name="Eurosport 2 Spain (1080p)" group-title="体育",Eurosport 2 Spain (1080p)
 http://45.134.141.161:2200/ARG/Eurosport_2_HD/index.m3u8
-#EXTINF:-1 tvg-name="Eurosport (France)" group-title="体育",Eurosport (France)
-http://103.253.74.210:7070/stream/122/index.m3u8
 #EXTINF:-1 tvg-name="Fox Sports HD" group-title="体育",Fox Sports HD
 http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/1552.m3u8
-#EXTINF:-1 tvg-name="Fox Sports (1080p)" group-title="体育" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/FOX_Sports_logo.svg/960px-FOX_Sports_logo.svg.png",Fox Sports (1080p)
-http://138.59.227.20:8000/play/a085/index.m3u8
-#EXTINF:-1 tvg-name="Go3 Sport 1 (1080p)" group-title="体育",Go3 Sport 1 (1080p)
-http://stream.mcquack.net/416/index.m3u8
-#EXTINF:-1 tvg-name="Maincast Cybersport (1080p)" group-title="体育" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/5/57/Maincast_%28HD_Logo%29_2024.png",Maincast Cybersport (1080p)
-http://stream.mcquack.net/487/index.m3u8
-#EXTINF:-1 tvg-name="Maincast Sport (1080p)" group-title="体育" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/5/57/Maincast_%28HD_Logo%29_2024.png",Maincast Sport (1080p)
-http://stream.mcquack.net/490/index.m3u8
 #EXTINF:-1 tvg-name="Max Sport 3 (720p)" group-title="体育",Max Sport 3 (720p)
 http://213.91.179.28:8000/play/a0ar
 #EXTINF:-1 tvg-name="Real Madrid TV (1080p)" group-title="体育",Real Madrid TV (1080p)
 http://90.163.85.113:8093/stream/26/index.m3u8
-#EXTINF:-1 tvg-name="Setanta Sports 2 Eurasia (1080p)" group-title="体育",Setanta Sports 2 Eurasia (1080p)
-http://stream.mcquack.net/235/index.m3u8
-#EXTINF:-1 tvg-name="Setanta Sports 1 Eurasia (1080p)" group-title="体育",Setanta Sports 1 Eurasia (1080p)
-http://stream.mcquack.net/234/index.m3u8
-#EXTINF:-1 tvg-name="Sky Sports 1 (1080p)" group-title="体育" tvg-logo="https://i.imgur.com/9onSfMi.png",Sky Sports 1 (1080p)
-http://45.228.234.9:8000/play/a06b/index.m3u8
 #EXTINF:-1 tvg-name="Sport1" group-title="体育",Sport1
 http://88.212.15.50/live/test_sport1_25p/playlist.m3u8
 #EXTINF:-1 tvg-name="Sport2" group-title="体育",Sport2
 http://88.212.15.50/live/test_sport_2/playlist.m3u8
-#EXTINF:-1 tvg-name="Sport 1 Baltic (1080p)" group-title="体育",Sport 1 Baltic (1080p)
-http://stream.mcquack.net/461/index.m3u8
-#EXTINF:-1 tvg-name="Sport 2 (Ukraine) (1080p)" group-title="体育",Sport 2 (Ukraine) (1080p)
-http://stream.mcquack.net/392/index.m3u8
 #EXTINF:-1 tvg-name="Sport (Slovakia) (1080p)" group-title="体育",Sport (Slovakia) (1080p)
 http://88.212.15.50/live/test_rtvs_sport_hevc/playlist.m3u8
-#EXTINF:-1 tvg-name="Sport 3 (1080p)" group-title="体育",Sport 3 (1080p)
-http://stream.mcquack.net/393/index.m3u8
-#EXTINF:-1 tvg-name="Sport 5 (1080p)" group-title="体育",Sport 5 (1080p)
-http://stream.mcquack.net/212/index.m3u8
-#EXTINF:-1 tvg-name="Sports Television (720p) [Not 24/7]" group-title="体育",Sports Television (720p) [Not 24/7]
-https://live.koryocdn.org/sports/index.m3u8
-#EXTINF:-1 tvg-name="Suspilne. Sport (1080p)" group-title="体育",Suspilne. Sport (1080p)
-http://stream.mcquack.net/444/index.m3u8
 #EXTINF:-1 tvg-name="TNT Sports (Argentina)" group-title="体育",TNT Sports (Argentina)
 http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/86.m3u8
 #EXTINF:-1 tvg-name="TNT Sports Premium ArgentinaHD (1080p)" group-title="体育",TNT Sports Premium ArgentinaHD (1080p)
 http://181.78.79.131:8000/play/a0q9
-#EXTINF:-1 tvg-name="viju+ Sport HD (1080p)" group-title="体育",viju+ Sport HD (1080p)
-http://46.53.200.153:7777/play/a01l/index.m3u8
 #EXTINF:-1 tvg-name="Win Sports (1080p)" group-title="体育" tvg-logo="https://i.imgur.com/DuSSrHV.png",Win Sports (1080p)
 http://138.121.15.230:9002/WIN-SPORT/index.m3u8
 #EXTINF:-1 tvg-name="风云剧场" group-title="影视" tvg-logo="https://live.fanmingming.com/tv/%E9%A3%8E%E4%BA%91%E5%89%A7%E5%9C%BA.png",风云剧场
@@ -283,8 +217,6 @@ http://107.150.60.122/live/chcdz.m3u8
 http://198.204.228.26/live/chcdz.m3u8
 #EXTINF:-1 tvg-name="倩女幽魂妖魔道" group-title="影视",倩女幽魂妖魔道
 http://jsmov2.a.yximgs.com/bs3/video-hls/5232901391302199073_hlsb.m3u8
-#EXTINF:-1 tvg-name="倩女幽魂人间道" group-title="影视",倩女幽魂人间道
-http://jsmov2.a.yximgs.com/bs3/video-hls/5250634317044855747_hlsb.m3u8
 #EXTINF:-1 tvg-name="倩女幽魂道道道" group-title="影视",倩女幽魂道道道
 http://jsmov2.a.yximgs.com/bs3/video-hls/5216294367991385255_hlsb.m3u8
 #EXTINF:-1 tvg-name="周星驰电影" group-title="影视",周星驰电影
@@ -377,64 +309,36 @@ https://jmp2.uk/plu-6639d7d4b18d700008da5316.m3u8
 https://cdn-euronews.akamaized.net/live/eds/euronews-el/25068/index.m3u8
 #EXTINF:-1 tvg-name="Euronews Hungarian" group-title="法国" tvg-logo="https://i.imgur.com/8t9mdg9.png",Euronews Hungarian
 https://cdn-euronews.akamaized.net/live/eds/euronews-hu/25075/index.m3u8
-#EXTINF:-1 tvg-name="1HD Music Television (1080p)" group-title="俄罗斯" tvg-logo="https://i.imgur.com/4Ww7CsR.png",1HD Music Television (1080p)
-http://176.118.197.101/1HD/index.m3u8
-#EXTINF:-1 tvg-name=".black (576p)" group-title="俄罗斯" tvg-logo="https://i.imgur.com/Q4A6ci4.png",.black (576p)
-http://stream.mcquack.net/263/index.m3u8
 #EXTINF:-1 tvg-name="5 minut tishiny (1080p)" group-title="俄罗斯" tvg-logo="https://cdn2-static.ntv.ru/home/promo/24740/5minut_live.jpg",5 minut tishiny (1080p)
 https://cdn-dvr.ntv.ru/5_minut_tishiny/index.m3u8
-#EXTINF:-1 tvg-name=".sci-fi (576p)" group-title="俄罗斯" tvg-logo="https://i.imgur.com/nSSUHcg.png",.sci-fi (576p)
-http://stream.mcquack.net/180/index.m3u8
 #EXTINF:-1 tvg-name="AIST TV (1080p)" group-title="俄罗斯" tvg-logo="https://i.imgur.com/bcw0s4V.png",AIST TV (1080p)
 http://live2-aisttv.cdnvideo.ru/aisttv2/aisttv.sdp/playlist.m3u8
-#EXTINF:-1 tvg-name="Amedia Hit (1080p)" group-title="俄罗斯" tvg-logo="https://i.imgur.com/a8ZBGBw.png",Amedia Hit (1080p)
-http://stream.mcquack.net/162/index.m3u8
-#EXTINF:-1 tvg-name="Animal Planet (Russia) (1080p)" group-title="俄罗斯",Animal Planet (Russia) (1080p)
-http://stream.mcquack.net/114/index.m3u8
 #EXTINF:-1 tvg-name="Aris 24 (720p) [Not 24/7]" group-title="俄罗斯",Aris 24 (720p) [Not 24/7]
 http://serv25.vintera.tv:8081/test/aris/playlist.m3u8
 #EXTINF:-1 tvg-name="Muzhskoy HD" group-title="俄罗斯" tvg-logo="https://i.imgur.com/xyztpBf.png",Muzhskoy HD
 https://fonbet.mediacdn.ru/live/muzhskoi/playlist.m3u8
-#EXTINF:-1 tvg-name="Russia-1 HD" group-title="俄罗斯" tvg-logo="https://uut-telecom.ru/wp-content/uploads/2021/12/rossiya-1-hd.png",Russia-1 HD
-http://176.118.197.101/RossiyaHD/index.m3u8
-#EXTINF:-1 tvg-name="STS HD" group-title="俄罗斯" tvg-logo="https://i.imgur.com/ilUzAeb.png",STS HD
-http://stream.mcquack.net/138/index.m3u8
 #EXTINF:-1 tvg-name="Zvezda HD" group-title="俄罗斯" tvg-logo="https://i.imgur.com/4PAcpfM.png",Zvezda HD
 https://tvzvezda.bonus-tv.ru/cdn/tvzvezda/playlist.m3u8
 #EXTINF:-1 tvg-name="Zvezda Plus HD" group-title="俄罗斯" tvg-logo="https://i.imgur.com/NNmjD9Z.png",Zvezda Plus HD
 http://tvzvezda.bonus-tv.ru/cdn/zvezdaplus/playlist.m3u8
 #EXTINF:-1 tvg-name="Channel One (Russia) Europa" group-title="俄罗斯" tvg-logo="https://i.imgur.com/RUSX0rX.png",Channel One (Russia) Europa
 https://streaming.thestream.cyou/live/210-req_offset_28000000-req_window_0-1k_v5.m3u8
-#EXTINF:-1 tvg-name="Channel One (Russia) HD [备用]" group-title="俄罗斯" tvg-logo="https://i.imgur.com/RUSX0rX.png",Channel One (Russia) HD [备用]
-https://edge1.1internet.tv/dash-live2/streams/1tv-dvr/1tvdash.mpd
-#EXTINF:-1 tvg-name="NTV (Russia) HD [备用]" group-title="俄罗斯" tvg-logo="https://i.imgur.com/9r1BKzK.png",NTV (Russia) HD [备用]
-http://flussonic.linkintel.ru/ntv/index.m3u8
-#EXTINF:-1 tvg-name="RT HD [备用]" group-title="俄罗斯" tvg-logo="https://dtil.tmsimg.com/assets/s142401_ld_h15_aa.png?lock=720x540",RT HD [备用]
-http://31.148.48.15/RT_HD/index.m3u8
 #EXTINF:-1 tvg-name="Bicolor+ Premium [Geo-blocked]" group-title="国际",Bicolor+ Premium [Geo-blocked]
 https://live-evg10.tv360.bitel.com.pe/bitel/bicolorpremium_abr/bitel/bicolorpremium_720p/chunks.m3u8
 #EXTINF:-1 tvg-name="CDN Deportes (720p) [Not 24/7]" group-title="国际",CDN Deportes (720p) [Not 24/7]
 https://hls.tvabierta.net/hls/036.m3u8
-#EXTINF:-1 tvg-name="DAZN 3 Portugal (720p)" group-title="国际",DAZN 3 Portugal (720p)
-http://23.237.104.106:8080/DAZN_3/index.m3u8
 #EXTINF:-1 tvg-name="Fast&FunBox" group-title="国际" tvg-logo="https://i.imgur.com/a9ZtP17.png",Fast&FunBox
 https://dash3.antik.sk/live/test_fast_and_funbox_medium_atk/playlist.m3u8
 #EXTINF:-1 tvg-name="FB TV" group-title="国际" tvg-logo="https://i.imgur.com/2Lge7vA.jpeg",FB TV
 http://1hskrdto.rocketcdn.com/fenerbahcetv.smil/playlist.m3u8
 #EXTINF:-1 tvg-name="Futbol (1080p)" group-title="国际" tvg-logo="https://i.imgur.com/RngmCDn.png",Futbol (1080p)
 http://185.121.1.163:8083/FootballHD/index.m3u8
-#EXTINF:-1 tvg-name="FUTV (1080p)" group-title="国际" tvg-logo="https://premium.futvcr.com/assets/img/logo-premium.png",FUTV (1080p)
-http://45.228.234.9:8000/play/a06o/index.m3u8
 #EXTINF:-1 tvg-name="Golf + (1080p) [Geo-blocked]" group-title="国际",Golf + (1080p) [Geo-blocked]
 http://tv.streambox.fr/live/testlivestream/testlivestream/49.m3u8
 #EXTINF:-1 tvg-name="Golf Channel (Czech Republic)" group-title="国际",Golf Channel (Czech Republic)
 https://dash4.antik.sk/live/test_golf_channel/playlist.m3u8
 #EXTINF:-1 tvg-name="L1 Max (1080p)" group-title="国际" tvg-logo="https://i.imgur.com/2fziU2B.png",L1 Max (1080p)
 http://190.93.224.42/LIGA-1-MAX/index.m3u8
-#EXTINF:-1 tvg-name="LRT Plius (1080p)" group-title="国际" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/LRT_Plius_Logo_2022.svg/960px-LRT_Plius_Logo_2022.svg.png",LRT Plius (1080p)
-http://stream.mcquack.net/353/index.m3u8
-#EXTINF:-1 tvg-name="Match! Boets (576p)" group-title="国际" tvg-logo="https://i.imgur.com/DogOkA4.png",Match! Boets (576p)
-http://stream.mcquack.net/112/index.m3u8
 #EXTINF:-1 tvg-name="Match! Ultra (1080p)" group-title="国际" tvg-logo="https://www.kartina.tv/media/news/images/News/SEO/kanal-match-ultra.jpg",Match! Ultra (1080p)
 http://31.148.5.241/kanal_3/index.m3u8
 #EXTINF:-1 tvg-name="Milan TV (720p)" group-title="国际" tvg-logo="https://i.imgur.com/gAMQfUw.png",Milan TV (720p)
@@ -449,20 +353,14 @@ https://fighthls.persiana.live/hls/stream.m3u8
 https://cdn.bestream.io/prime/prime.m3u8
 #EXTINF:-1 tvg-name="Real Madrid TV English" group-title="国际" tvg-logo="https://i.imgur.com/5pMo7dL.png",Real Madrid TV English
 http://88.212.15.50/live/real_madrid_tv/index.m3u8
-#EXTINF:-1 tvg-name="Russian Extreme Ultra (1440p)" group-title="国际" tvg-logo="https://i.imgur.com/Dk8VbAc.png",Russian Extreme Ultra (1440p)
-http://46.53.200.153:7777/play/test_krask1/index.m3u8
 #EXTINF:-1 tvg-name="Sky Racing 1 (720p)" group-title="国际" tvg-logo="https://i.imgur.com/Hf0EiaW.png",Sky Racing 1 (720p)
 https://636ffd31f0e12.streamlock.net/RacingStream1/RacingStream1/playlist.m3u8
 #EXTINF:-1 tvg-name="SOS Kanal Plus (720p)" group-title="国际" tvg-logo="https://i.imgur.com/9SD40uH.png",SOS Kanal Plus (720p)
 https://53be5ef2d13aa.streamlock.net/soskanalplus/soskanalplus.stream/playlist.m3u8
-#EXTINF:-1 tvg-name="Voyo Events (576i) [Not 24/7]" group-title="国际",Voyo Events (576i) [Not 24/7]
-http://rpprod.hbbtv.cdn.cra.cz:8080/hbbTV/cme-ro-protv-plus5/live_fullhd?offsetSeconds=0
 #EXTINF:-1 tvg-name="Win+ Futbol (1080p)" group-title="国际" tvg-logo="https://i.imgur.com/0UN87vB.png",Win+ Futbol (1080p)
 http://181.78.12.119:16123/play/ch19/index.m3u8
 #EXTINF:-1 tvg-name="World Poker Tour (1080p)" group-title="国际" tvg-logo="https://i.imgur.com/98kLMjj.png",World Poker Tour (1080p)
 https://d2e00kr7m9coe4.cloudfront.net/scheduler/scheduleMaster/406.m3u8
-#EXTINF:-1 tvg-name="北京卫视 4K 超高清" group-title="北京" tvg-logo="https://live.fanmingming.com/tv/北京卫视.png",北京卫视 4K 超高清
-rtsp://61.135.88.136/PLTV/88888892/224/3221226182/390398577.smil
 #EXTINF:-1 tvg-name="TVBS亚洲" group-title="台湾" tvg-logo="https://live.fanmingming.com/tv/TVBS%E4%BA%9A%E6%B4%B2.png",TVBS亚洲
 http://38.64.72.148/hls/modn/list/4005/playlist.m3u8
 #EXTINF:-1 tvg-name="东森超视" group-title="台湾",东森超视
@@ -471,8 +369,6 @@ http://38.64.72.148/hls/modn/list/2013/chunklist1.m3u8
 http://23.237.104.106:8080/USA_BBC_NEWS/index.m3u8
 #EXTINF:-1 tvg-name="半岛电视台英语" group-title="海外新闻",半岛电视台英语
 https://live-hls-apps-aja-fa.getaj.net/AJA/01.m3u8
-#EXTINF:-1 tvg-name="半岛电视台英语" group-title="海外新闻",半岛电视台英语
-http://stream.mcquack.net/131/index.m3u8
 #EXTINF:-1 tvg-name="Al Arabiya English" group-title="海外新闻" tvg-logo="https://i.ibb.co/fVfP7Yvy/en-night-logo.png",Al Arabiya English
 https://live.alarabiya.net/alarabiapublish/english/playlist_dvr.m3u8
 #EXTINF:-1 tvg-name="TRT World" group-title="海外新闻" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/TRT_World.svg/960px-TRT_World.svg.png",TRT World
@@ -485,74 +381,18 @@ https://dash4.antik.sk/live/test_euronews/playlist.m3u8
 http://88.212.15.50/live/test_cnn_pirma_news/playlist.m3u8
 #EXTINF:-1 tvg-name="CNN Türk" group-title="海外新闻",CNN Türk
 http://85.117.61.84/cnnturk/index.m3u8
-#EXTINF:-1 tvg-name="CCTV-4欧洲" group-title="联通IPTV" tvg-logo="https://live.fanmingming.com/tv/CCTV4.png",CCTV-4欧洲
-rtsp://61.135.88.136/PLTV/88888892/224/3221226138/10000100000000060000000001154838_0.smil
-#EXTINF:-1 tvg-name="CCTV-4美洲" group-title="联通IPTV" tvg-logo="https://live.fanmingming.com/tv/CCTV4.png",CCTV-4美洲
-rtsp://61.135.88.136/PLTV/88888892/224/3221226149/10000100000000060000000001154841_0.smil
-#EXTINF:-1 tvg-name="北京新闻" group-title="联通IPTV" tvg-logo="https://live.fanmingming.com/tv/%E5%8C%97%E4%BA%AC%E6%96%B0%E9%97%BB.png",北京新闻
-rtsp://61.135.88.136/PLTV/88888892/224/3221226092/10000100000000060000000000804251_0.smil
-#EXTINF:-1 tvg-name="北京财经" group-title="联通IPTV" tvg-logo="https://live.fanmingming.com/tv/%E5%8C%97%E4%BA%AC%E8%B4%A2%E7%BB%8F.png",北京财经
-rtsp://61.135.88.136/PLTV/88888892/224/3221226134/10000100000000060000000001010593_0.smil
-#EXTINF:-1 tvg-name="北京生活" group-title="联通IPTV" tvg-logo="https://live.fanmingming.com/tv/%E5%8C%97%E4%BA%AC%E7%94%9F%E6%B4%BB.png",北京生活
-rtsp://61.135.88.136/PLTV/88888892/224/3221226141/10000100000000060000000001010592_0.smil
-#EXTINF:-1 tvg-name="北京国际" group-title="联通IPTV",北京国际
-rtsp://61.135.88.136/PLTV/88888892/224/3221225804/10000100000000060000000000025033_0.smil
-#EXTINF:-1 tvg-name="纪实科教" group-title="联通IPTV",纪实科教
-rtsp://61.135.88.136/PLTV/88888892/224/3221226143/10000100000000060000000001010594_0.smil
-#EXTINF:-1 tvg-name="CGTN英语" group-title="联通IPTV" tvg-logo="https://live.fanmingming.com/tv/CGTN.png",CGTN英语
-rtsp://61.135.88.136/PLTV/88888892/224/3221226151/10000100000000060000000001154843_0.smil
-#EXTINF:-1 tvg-name="中国教育" group-title="联通IPTV" tvg-logo="https://live.fanmingming.com/tv/CETV1.png",中国教育
-rtsp://61.135.88.136/PLTV/88888892/224/3221226065/10000100000000060000000000384776_0.smil
-#EXTINF:-1 tvg-name="中国交通" group-title="联通IPTV" tvg-logo="https://live.fanmingming.com/tv/%E4%B8%AD%E5%9B%BD%E4%BA%A4%E9%80%9A.png",中国交通
-rtsp://61.135.88.136/PLTV/88888892/224/3221226173/10000100000000060000000001341044_0.smil
-#EXTINF:-1 tvg-name="金鹰纪实" group-title="联通IPTV" tvg-logo="https://live.fanmingming.com/tv/%E9%87%91%E9%B9%B0%E7%BA%AA%E5%AE%9E.png",金鹰纪实
-rtsp://61.135.88.136/PLTV/88888892/224/3221226050/10000100000000060000000000384062_0.smil
 #EXTINF:-1 tvg-name="睛彩篮球" group-title="联通IPTV" tvg-logo="https://live.fanmingming.com/tv/%E7%9D%9B%E5%BD%A9%E7%AF%AE%E7%90%83.png",睛彩篮球
-rtsp://61.135.88.136/PLTV/88888892/224/3221226162/10000100000000060000000001464344_0.smil
+http://107.150.60.122/live/jclq.m3u8
 #EXTINF:-1 tvg-name="睛彩竞技" group-title="联通IPTV" tvg-logo="https://live.fanmingming.com/tv/%E7%9D%9B%E5%BD%A9%E7%AB%9E%E6%8A%80.png",睛彩竞技
-rtsp://61.135.88.136/PLTV/88888892/224/3221226160/10000100000000060000000001464323_0.smil
+http://107.150.60.122/live/jcjj.m3u8
 #EXTINF:-1 tvg-name="睛彩青少" group-title="联通IPTV" tvg-logo="https://live.fanmingming.com/tv/%E7%9D%9B%E5%BD%A9%E9%9D%92%E5%B0%91.png",睛彩青少
-rtsp://61.135.88.136/PLTV/88888892/224/3221226175/10000100000000060000000001464349_0.smil
+http://107.150.60.122/live/jcqs.m3u8
 #EXTINF:-1 tvg-name="睛彩广场舞" group-title="联通IPTV" tvg-logo="https://live.fanmingming.com/tv/%E7%9D%9B%E5%BD%A9%E5%B9%BF%E5%9C%BA%E8%88%9E.png",睛彩广场舞
-rtsp://61.135.88.136/PLTV/88888892/224/3221226164/10000100000000060000000001464351_0.smil
-#EXTINF:-1 tvg-name="城市剧场" group-title="联通IPTV",城市剧场
-rtsp://61.135.88.136/PLTV/88888892/224/3221226037/10000100000000060000000000285839_0.smil
-#EXTINF:-1 tvg-name="军旅剧场" group-title="联通IPTV",军旅剧场
-rtsp://61.135.88.136/PLTV/88888892/224/3221226007/10000100000000060000000000285639_0.smil
-#EXTINF:-1 tvg-name="古装剧场" group-title="联通IPTV",古装剧场
-rtsp://61.135.88.136/PLTV/88888892/224/3221226012/10000100000000060000000000285640_0.smil
-#EXTINF:-1 tvg-name="精选" group-title="联通IPTV" tvg-logo="https://live.fanmingming.com/tv/%E7%B2%BE%E9%80%89.png",精选
-rtsp://61.135.88.136/PLTV/88888892/224/3221226018/10000100000000060000000000285646_0.smil
-#EXTINF:-1 tvg-name="武侠剧场" group-title="联通IPTV",武侠剧场
-rtsp://61.135.88.136/PLTV/88888892/224/3221226041/10000100000000060000000000286228_0.smil
-#EXTINF:-1 tvg-name="喜剧影院" group-title="联通IPTV",喜剧影院
-rtsp://61.135.88.136/PLTV/88888892/224/3221226044/10000100000000060000000000286227_0.smil
-#EXTINF:-1 tvg-name="动作影院" group-title="联通IPTV",动作影院
-rtsp://61.135.88.136/PLTV/88888892/224/3221226039/10000100000000060000000000286226_0.smil
-#EXTINF:-1 tvg-name="光影" group-title="联通IPTV",光影
-rtsp://61.135.88.136/PLTV/88888892/224/3221226028/10000100000000060000000000285656_0.smil
-#EXTINF:-1 tvg-name="家庭影院" group-title="联通IPTV",家庭影院
-rtsp://61.135.88.136/PLTV/88888892/224/3221226034/10000100000000060000000000285685_0.smil
-#EXTINF:-1 tvg-name="星影" group-title="联通IPTV",星影
-rtsp://61.135.88.136/PLTV/88888892/224/3221226029/10000100000000060000000000285686_0.smil
-#EXTINF:-1 tvg-name="热播剧场" group-title="联通IPTV",热播剧场
-rtsp://61.135.88.136/PLTV/88888892/224/3221225855/10000100000000060000000000025078_0.smil
-#EXTINF:-1 tvg-name="经典电影" group-title="联通IPTV",经典电影
-rtsp://61.135.88.136/PLTV/88888892/224/3221225857/10000100000000060000000000025082_0.smil
-#EXTINF:-1 tvg-name="魅力时尚" group-title="联通IPTV",魅力时尚
-rtsp://61.135.88.136/PLTV/88888892/224/3221225850/10000100000000060000000000025079_0.smil
-#EXTINF:-1 tvg-name="少儿动画" group-title="联通IPTV",少儿动画
-rtsp://61.135.88.136/PLTV/88888892/224/3221225859/10000100000000060000000000025083_0.smil
-#EXTINF:-1 tvg-name="动画" group-title="联通IPTV",动画
-rtsp://61.135.88.136/PLTV/88888892/224/3221226024/10000100000000060000000000285652_0.smil
-#EXTINF:-1 tvg-name="证券服务" group-title="联通IPTV" tvg-logo="https://live.fanmingming.com/tv/%E8%AF%81%E5%88%B8%E6%9C%8D%E5%8A%A1.png",证券服务
-rtsp://61.135.88.136/PLTV/88888892/224/3221226210/406742223.smil
+http://204.12.221.218:8181/3m1080p/jcgcw.m3u8
 #EXTINF:-1 tvg-name="广东卫视4K超" group-title="联通IPTV" tvg-logo="https://live.fanmingming.com/tv/%E5%B9%BF%E4%B8%9C%E5%8D%AB%E8%A7%864K.png",广东卫视4K超
-rtsp://61.135.88.136/PLTV/88888892/224/3221226215/407059592.smil
+http://204.12.221.218:8181/3m1080p/gdws4k.m3u8
 #EXTINF:-1 tvg-name="深圳卫视4K超" group-title="联通IPTV" tvg-logo="https://live.fanmingming.com/tv/%E6%B7%B1%E5%9C%B3%E5%8D%AB%E8%A7%864K.png",深圳卫视4K超
-rtsp://61.135.88.136/PLTV/88888892/224/3221226212/407058192.smil
-#EXTINF:-1 tvg-name="CCTV4K超" group-title="联通IPTV" tvg-logo="https://live.fanmingming.com/tv/CCTV4K.png",CCTV4K超
-rtsp://61.135.88.136/PLTV/88888892/224/3221226172/10000100000000060000000001785134_0.smil
+http://107.150.60.122/live/szws4k.m3u8
 #EXTINF:-1 tvg-name="宁夏卫视" group-title="卫视" tvg-logo="https://live.fanmingming.com/tv/%E5%AE%81%E5%A4%8F%E5%8D%AB%E8%A7%86.png",宁夏卫视
 http://107.150.60.122/live/nxws.m3u8
 #EXTINF:-1 tvg-name="宁夏卫视" group-title="卫视" tvg-logo="https://live.fanmingming.com/tv/%E5%AE%81%E5%A4%8F%E5%8D%AB%E8%A7%86.png",宁夏卫视
@@ -578,11 +418,23 @@ http://198.204.228.26/live/xmws.m3u8
 #EXTINF:-1 tvg-name="厦门卫视" group-title="卫视" tvg-logo="https://live.fanmingming.com/tv/%E5%8E%A6%E9%97%A8%E5%8D%AB%E8%A7%86.png",厦门卫视
 http://107.150.60.122/live/xmws.m3u8
 #EXTINF:-1 tvg-name="云南卫视" group-title="卫视",云南卫视
-http://gslbserv.itv.cmvideo.cn/5000000011000031120/1.m3u8?channel-id=bestzb&Contentid=5000000011000031120&livemode=1&stbId=3
+http://107.150.60.122/live/ynwshd.m3u8
+#EXTINF:-1 tvg-name="云南卫视" group-title="卫视",云南卫视
+http://204.12.221.218:8181/3m1080p/ynws.m3u8
+#EXTINF:-1 tvg-name="云南卫视" group-title="卫视",云南卫视
+http://198.204.228.26/live/ynwshd.m3u8
 #EXTINF:-1 tvg-name="辽宁卫视" group-title="卫视",辽宁卫视
-http://gslbserv.itv.cmvideo.cn/5000000004000011671/1.m3u8?channel-id=bestzb&Contentid=5000000004000011671&livemode=1&stbId=3
+http://107.150.60.122/live/lnwshd.m3u8
+#EXTINF:-1 tvg-name="辽宁卫视" group-title="卫视",辽宁卫视
+http://204.12.221.218:8181/3m1080p/lnws.m3u8
+#EXTINF:-1 tvg-name="辽宁卫视" group-title="卫视",辽宁卫视
+http://198.204.228.26/live/lnwshd.m3u8
 #EXTINF:-1 tvg-name="北京卫视" group-title="卫视",北京卫视
-http://gslbserv.itv.cmvideo.cn/6000000001000020451/1.m3u8?channel-id=wasusyt&Contentid=6000000001000020451&livemode=1&stbId=3
+http://107.150.60.122/live/bjwshd.m3u8
+#EXTINF:-1 tvg-name="北京卫视" group-title="卫视",北京卫视
+http://204.12.221.218:8181/3m1080p/bjws.m3u8
+#EXTINF:-1 tvg-name="北京卫视" group-title="卫视",北京卫视
+http://198.204.228.26/live/bjwshd.m3u8
 #EXTINF:-1 tvg-name="凤凰资讯" group-title="香港" tvg-logo="https://i.imgur.com/mt4h3VO.png",凤凰资讯
 http://43.152.224.209/qctv.fengshows.cn/live/0701pin72.flv
 #EXTINF:-1 tvg-name="凤凰香港" group-title="香港",凤凰香港
@@ -744,8 +596,6 @@ https://cdntv.tbs.seoul.kr/tbs/tbs_tv_web.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="TVTokyo.jp" tvg-name="东京电视台" group-title="日本" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/TV_Tokyo_%28Japanese%29_2023.svg/960px-TV_Tokyo_%28Japanese%29_2023.svg.png",东京电视台
 https://cdn-atxn-01.vos360.video/Content/HLS/Live/channel(616d6f49-eaec-6f7e-7186-2bbaf66c69c0)/index.m3u8
 #EXTINF:-1 tvg-id="TVTokyo.jp" tvg-name="东京电视台" group-title="日本" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/TV_Tokyo_%28Japanese%29_2023.svg/960px-TV_Tokyo_%28Japanese%29_2023.svg.png",东京电视台
-https://aegis-cloudfront-1.tubi.video/e739361e-fa12-4cac-92f3-e0dbf332cd88/playlist.m3u8
-#EXTINF:-1 tvg-id="TVTokyo.jp" tvg-name="东京电视台" group-title="日本" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/TV_Tokyo_%28Japanese%29_2023.svg/960px-TV_Tokyo_%28Japanese%29_2023.svg.png",东京电视台
 https://cdn-atxn-01.vos360.video/Content/HLS/Live/channel(f97b5ddc-b7e4-dff8-9f10-8c16d0833639)/index.m3u8
 #EXTINF:-1 tvg-id="FujiTV.jp" tvg-name="富士电视台" group-title="日本" tvg-logo="https://i.imgur.com/1hHW3IK.png",富士电视台
 https://6305c8676ce84.streamlock.net/live/live/playlist.m3u8
@@ -837,10 +687,6 @@ https://jmp2.uk/plu-6508be683a0d700008c534e4.m3u8
 http://45.171.64.30:6060/play/a005/index.m3u8
 #EXTINF:-1 tvg-name="Bloomberg Originals" group-title="美国" tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/Bloomberg_Originals.png",Bloomberg Originals
 https://bloomberg.com/media-manifest/streams/qt.m3u8
-#EXTINF:-1 tvg-name="ESPN Deportes HD [备用]" group-title="美国" tvg-logo="https://imgx.fubo.tv/station_logos/espn-hd-deportes_c.png",ESPN Deportes HD [备用]
-http://168.228.44.241:9998/play/a0dz/index.m3u8
-#EXTINF:-1 tvg-name="A&E [备用]" group-title="美国" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/A%26E_Network_logo.svg/960px-A%26E_Network_logo.svg.png",A&E [备用]
-https://cache0.wonvt.st/live/0c4r73315dt0we0fitn3j/master.m3u8
 #EXTINF:-1 tvg-id="Channel4.uk" tvg-name="Channel 4" group-title="英国" tvg-logo="https://d2n0069hmnqmmx.cloudfront.net/epgdata/1.0/newchanlogos/512/512/skychb1621.png",Channel 4
 https://livestream.telvue.com/madrivervalleytv1/f7b44cfafd5c52223d5498196c8a2e7b.sdp/playlist.m3u8
 #EXTINF:-1 tvg-id="Channel4.uk" tvg-name="Channel 4" group-title="英国" tvg-logo="https://d2n0069hmnqmmx.cloudfront.net/epgdata/1.0/newchanlogos/512/512/skychb1621.png",Channel 4
@@ -855,8 +701,6 @@ https://vs-cmaf-pushb-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_arabi
 https://amg00793-amg00793c6-xumo-us-2669.playouts.now.amagi.tv/BBCStudios-BBCEarthA-hls/playlist.m3u8
 #EXTINF:-1 tvg-name="BBC One" group-title="英国" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/BBC_One_logo_2021.svg/960px-BBC_One_logo_2021.svg.png",BBC One
 https://r.eu.cdn-redge.media/livehls/oeu/mt/live/bbc_one/live.livx/playlist.m3u8
-#EXTINF:-1 tvg-name="BBC News UK HD [备用]" group-title="英国" tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_BBC_NEWS/images/LOGO_HD/image.png",BBC News UK HD [备用]
-http://45.153.96.44:8001
 #EXTINF:-1 tvg-id="SETDrama.tw" tvg-name="三立戏剧台" group-title="台湾",三立戏剧台
 http://61.221.215.25:8800/hls/41/index.m3u8
 #EXTINF:-1 tvg-id="TVBSNews.tw" tvg-name="TVBS新闻" group-title="台湾",TVBS新闻
@@ -952,12 +796,8 @@ https://stream.realitatea.net/realitatea/sportiva_md/ts:playlist.m3u8
 http://31.148.5.241/kanal_19/index.m3u8
 #EXTINF:-1 tvg-name="Arena4" tvg-logo="https://i.imgur.com/uAaQDr6.png" group-title="体育",Arena4
 http://88.212.7.14/live/arena4/index.m3u8
-#EXTINF:-1 tvg-name="beIN Sports 1 Turk" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/2/27/BeinSports1.svg/revision/latest?cb=20230910184457" group-title="体育",beIN Sports 1 Turk
-http://57.129.0.61:1990/stream/117/index.m3u8
 #EXTINF:-1 tvg-name="Claro Sports" tvg-logo="https://i.imgur.com/n0kd17r.png" group-title="体育",Claro Sports
 http://45.171.64.30:6060/play/a00w/index.m3u8
-#EXTINF:-1 tvg-name="DeporTV" tvg-logo="https://i.imgur.com/THk9ARS.png" group-title="体育",DeporTV
-http://158.172.155.130:8000/play/a09y/index.m3u8
 #EXTINF:-1 tvg-name="Eleven Sports 4" tvg-logo="https://i.imgur.com/SEKXaAW.png" group-title="体育",Eleven Sports 4
 http://92.114.85.87:8002/play/a00h/index.m3u8
 #EXTINF:-1 tvg-name="Eurosport 1 Germany" tvg-logo="https://i.imgur.com/olQJgm7.png" group-title="体育",Eurosport 1 Germany
@@ -992,16 +832,12 @@ https://jmp2.uk/plu-5ca670f6593a5d78f0e85aed.m3u8
 https://jmp2.uk/plu-5ff768b6a4c8b80008498610.m3u8
 #EXTINF:-1 tvg-name="7X Music" tvg-logo="https://jiotvimages.cdn.jio.com/dare_images/images/7X_Music.png" group-title="音乐",7X Music
 https://7xshreeshyam.akamaized.net/7XPunjabi/index.m3u8
-#EXTINF:-1 tvg-name="B4U Music" tvg-logo="https://i.imgur.com/hytapio.png" group-title="音乐",B4U Music
-https://amg00877-b4unew-amg00877c3-xiaomi-in-5474.playouts.now.amagi.tv/720p/index.m3u8
 #EXTINF:-1 tvg-name="California Music Channel" tvg-logo="https://i.imgur.com/FyNot5W.png" group-title="音乐",California Music Channel
 https://cmc-cmctv-cineverse.amagi.tv/playlist.m3u8
 #EXTINF:-1 tvg-name="Epic Music Digital" tvg-logo="https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_SHOWBOX/images/LOGO_HD/image.png" group-title="音乐",Epic Music Digital
 https://cc-3cyxq80qusspd.akamaized.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-3cyxq80qusspd/playlist.m3u8
 #EXTINF:-1 tvg-name="BEATTV" tvg-logo="https://i.imgur.com/egK33Dj.png" group-title="音乐",BEATTV
 https://tv.beatfm.nl/live.m3u8
-#EXTINF:-1 tvg-name="Canal Womtv" tvg-logo="https://i.imgur.com/Nr4muMP.jpeg" group-title="音乐",Canal Womtv
-https://live.amelbatv.co:81/womtvlive/index.m3u8
 #EXTINF:-1 tvg-name="MTV" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/MTV_2021_%28brand_version%29.svg/960px-MTV_2021_%28brand_version%29.svg.png" group-title="音乐",MTV
 https://r.eu.cdn-redge.media/livehls/oeu/mt/live/mtv/live.livx/playlist.m3u8
 #EXTINF:-1 tvg-name="4 Music" group-title="音乐",4 Music
@@ -1012,8 +848,6 @@ https://cdn.pishow.tv/ott/live/1257/master.m3u8
 https://atomic.streamnet.ro/atomictv.m3u8
 #EXTINF:-1 tvg-name="Best of Dance TV" tvg-logo="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/dt-logo-ARVwXaV7R0NW1kmXYBxN0OA78sD706.png" group-title="音乐",Best of Dance TV
 https://m1b2.worldcast.tv/dancetelevisionone/dancetelevisionone.m3u8
-#EXTINF:-1 tvg-name="City Eden Classic Music" tvg-logo="https://i.imgur.com/l7BE8l6.png" group-title="音乐",City Eden Classic Music
-https://cityeden.catcast.tv/content/47400/index.m3u8
 #EXTINF:-1 tvg-name="CMC-USA Country Music Channel" tvg-logo="https://i.imgur.com/QsANRSu.png" group-title="音乐",CMC-USA Country Music Channel
 https://hwlive.streamingmediahosting.com/14215-live/0_obd393sh/playlist.m3u8
 #EXTINF:-1 tvg-name="Dance Television" tvg-logo="https://pbs.twimg.com/profile_images/1268129322730127364/OJlQBZpS_400x400.jpg" group-title="音乐",Dance Television
@@ -1040,8 +874,6 @@ https://customer-yzxu6n447dx2x45h.cloudflarestream.com/f255a1e5ef17a8277e15e5f40
 https://online.tvimpact.live/hls/dancetv.m3u8
 #EXTINF:-1 tvg-name="MTV Latin America" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/MTV_2021_%28brand_version%29.svg/960px-MTV_2021_%28brand_version%29.svg.png" group-title="音乐",MTV Latin America
 http://15.204.246.24:8080/MTVHD/index.m3u8
-#EXTINF:-1 tvg-name="4ever Music" tvg-logo="https://i.imgur.com/UJ5oaeU.png" group-title="音乐",4ever Music
-http://stream.mcquack.net/257/index.m3u8
 #EXTINF:-1 tvg-id="Ch.tw" tvg-name="东森美洲卫视" group-title="台湾",东森美洲卫视
 http://38.64.72.148:80/hls/modn/list/2015/chunklist0.m3u8
 #EXTINF:-1 tvg-id="Ch.tw" tvg-name="民视新闻台" group-title="台湾",民视新闻台
@@ -1092,8 +924,6 @@ http://120.76.248.139/live/bfgd/4200000073.m3u8
 http://120.76.248.139/live/bfgd/4200000480.m3u8
 #EXTINF:-1 tvg-name="井研综合" tvg-logo="https://www.xn--rgv465a.top/tvlogo/井研综合.png" group-title="地方台",井研综合
 http://tvfile.jyrmt.cn/nmip-media/channellive/channel104452/playlist.m3u8
-#EXTINF:-1 tvg-name="剑阁综合" tvg-logo="https://www.xn--rgv465a.top/tvlogo/剑阁综合.png" group-title="地方台",剑阁综合
-https://m3u8.channel.dzsm.com/nmip-media/channellive/channel105549/playlist.m3u8
 #EXTINF:-1 tvg-name="CGTN Global Biz" group-title="央视",CGTN Global Biz
 https://fastlive.cctvplus.com/out/v1/2b3d8a0c805d437f9dc85b764c2ac599/index.m3u8
 #EXTINF:-1 tvg-name="CCTV-13" tvg-logo="https://live.fanmingming.com/tv/CCTV13.png" group-title="央视",CCTV-13
@@ -1118,8 +948,8 @@ https://raw.githubusercontent.com/ChiSheng9/iptv/master/TV05.m3u8
 https://jmp2.uk/plu-5873fc21cad696fb37aa9054.m3u8
 #EXTINF:-1 tvg-name="MTV Catfish" tvg-logo="https://images.pluto.tv/channels/6177fe76691b2e000702c7fc/colorLogoPNG_1750864554364.png" group-title="音乐",MTV Catfish
 https://jmp2.uk/plu-61780d4267bf4d00077ddd73.m3u8
-# ============ v1.20 平台源：YouTube / Twitch（单独分类；音乐 / 体育 / 新闻）============
-# ytlive://<videoId> 与 twitchlive://<login> 为运行时解析标记，播放前取回实时 HLS 清单
+# ============ v1.20 平台源：YouTube（单独分类；音乐 / 体育 / 新闻）============
+# ytlive://<videoId> 为运行时解析标记，播放前取回实时 HLS 清单
 #EXTINF:-1 tvg-id="YouTube.90sHipHop" tvg-name="YouTube 90s 嘻哈电台" tvg-logo="https://prototype-tv.local/logo/yt-90s-hh.png" group-title="音乐",YouTube 90s 嘻哈电台
 ytlive://jHbB3v8wBVU
 #EXTINF:-1 tvg-id="YouTube.Rap247" tvg-name="YouTube Gangsta Rap 电台" tvg-logo="https://prototype-tv.local/logo/yt-rap-247.png" group-title="音乐",YouTube Gangsta Rap 电台
@@ -1134,8 +964,6 @@ ytlive://PMDQ82w1pAE
 ytlive://uLWEssCrXYc
 #EXTINF:-1 tvg-id="YouTube.FloHockey" tvg-name="YouTube FloHockey 冰球 24/7" tvg-logo="https://prototype-tv.local/logo/yt-flohockey.png" group-title="体育",YouTube FloHockey 冰球 24/7
 ytlive://9aMu8HuYpRk
-#EXTINF:-1 tvg-id="YouTube.BeInSports" tvg-name="YouTube beIN SPORTS 直播" tvg-logo="https://prototype-tv.local/logo/yt-bein-sports.png" group-title="体育",YouTube beIN SPORTS 直播
-ytlive://QXw3ryva6MI
 #EXTINF:-1 tvg-id="YouTube.SportsStories" tvg-name="YouTube 体育故事 24/7" tvg-logo="https://prototype-tv.local/logo/yt-sports-stories.png" group-title="体育",YouTube 体育故事 24/7
 ytlive://Fak5m6RLywU
 #EXTINF:-1 tvg-id="YouTube.NflNba247" tvg-name="YouTube NFL NBA 集锦 24/7" tvg-logo="https://prototype-tv.local/logo/yt-nfl-nba.png" group-title="体育",YouTube NFL NBA 集锦 24/7
@@ -1144,8 +972,6 @@ ytlive://K3svqNd3VJ8
 ytlive://GotlA1KKWoo
 #EXTINF:-1 tvg-id="YouTube.FoxLiveNow" tvg-name="YouTube FOX LiveNOW 24/7" tvg-logo="https://prototype-tv.local/logo/yt-fox-livenow.png" group-title="海外新闻",YouTube FOX LiveNOW 24/7
 ytlive://C96oohpWBGw
-#EXTINF:-1 tvg-id="YouTube.SkyNews" tvg-name="YouTube Sky News 直播" tvg-logo="https://prototype-tv.local/logo/yt-sky-news.png" group-title="海外新闻",YouTube Sky News 直播
-ytlive://umLWFz4izTM
 #EXTINF:-1 tvg-name="Rai News 24 HD" group-title="海外新闻" tvg-logo="https://i.imgur.com/n2u57y3.png",Rai News 24 HD
 https://d3k8wzt41aflvx.cloudfront.net/RAINEWS24/Live.m3u8
 #EXTINF:-1 tvg-name="CNN Portugal" group-title="海外新闻" tvg-logo="https://i.imgur.com/bc6tYVZ.png",CNN Portugal
@@ -1154,26 +980,12 @@ https://github.com/thomraider12/canaistvpt/raw/main/m3u8s/cnnpt.m3u8
 https://n18syndication.akamaized.net/bpk-tv/CNN_News18_NW18_MOB/output01/master.m3u8
 #EXTINF:-1 tvg-name="Newsmax Polska" group-title="海外新闻" tvg-logo="https://i.imgur.com/2NhPCrY.png",Newsmax Polska
 http://92.114.85.87:8014/play/a006/index.m3u8
-#EXTINF:-1 tvg-id="Twitch.LofiGirl" tvg-name="Twitch Lofi Girl 嘻哈电台" tvg-logo="https://prototype-tv.local/logo/tw-lofigirl.png" group-title="音乐",Twitch Lofi Girl 嘻哈电台
-twitchlive://lofigirl
-#EXTINF:-1 tvg-id="Twitch.Chillhop" tvg-name="Twitch Chillhop 爵士嘻哈" tvg-logo="https://prototype-tv.local/logo/tw-chillhop.png" group-title="音乐",Twitch Chillhop 爵士嘻哈
-twitchlive://chillhopradio
-#EXTINF:-1 tvg-id="Twitch.LeekBeats" tvg-name="Twitch Leek Beats 嘻哈节拍" tvg-logo="https://prototype-tv.local/logo/tw-leekbeats.png" group-title="音乐",Twitch Leek Beats 嘻哈节拍
-twitchlive://leekbeats
-#EXTINF:-1 tvg-id="Twitch.ChilledCat" tvg-name="Twitch ChilledCat 嘻哈节拍" tvg-logo="https://prototype-tv.local/logo/tw-chilledcat.png" group-title="音乐",Twitch ChilledCat 嘻哈节拍
-twitchlive://chilledcat_music
-#EXTINF:-1 tvg-id="Twitch.RealRap" tvg-name="Twitch Real Rap 说唱现场" tvg-logo="https://prototype-tv.local/logo/tw-realrap.png" group-title="音乐",Twitch Real Rap 说唱现场
-twitchlive://djsaywhaat
-#EXTINF:-1 tvg-id="Twitch.RelaxBeats" tvg-name="Twitch Relax Beats 嘻哈放松" tvg-logo="https://prototype-tv.local/logo/tw-relaxbeats.png" group-title="音乐",Twitch Relax Beats 嘻哈放松
-twitchlive://relaxbeats
 #EXTINF:-1 tvg-name="Stingray Cityscapes" group-title="音乐" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRZlXPCl4ze9lr2DnadYazKxuyyEEWmgO1O1Q&s",Stingray Cityscapes
 https://aka-live1050.delivery.roku.com/7572d640-7373-4137-8b14-a3afff395349/t2-origin/out/v1/live.m3u8
 #EXTINF:-1 tvg-name="Stingray Cozy Cafe" group-title="音乐" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT-PtqqxxfI0SgHcNO5YJqxdufqnVtPFwpDvQ&s",Stingray Cozy Cafe
 https://aka-live1050.delivery.roku.com/372c813e-1fb9-41d4-a4d0-5fbd803659c5/t2-origin/out/v1/live.m3u8
 #EXTINF:-1 tvg-name="Stingray Holidayscapes" group-title="音乐" tvg-logo="https://images.plex.tv/photo?size=large-1920&scale=1&url=https%3A%2F%2Fprovider-static.plex.tv%2Fepg%2Fcms%2Fproduction%2F9cb4b15c-8244-4499-ae2c-9a92d4cdff6d%2F13895_SHS_Plex_Logos_Holidays_1500x1000_Dark-Background.png",Stingray Holidayscapes
 https://d10cyxntpn0bwm.cloudfront.net/master.m3u8
-#EXTINF:-1 tvg-name="Music Box Brazil" group-title="音乐" tvg-logo="https://i.imgur.com/CDPCF2X.png",Music Box Brazil
-http://170.83.49.66:8083/MUSICBOXBRASILHD/index.m3u8
 #EXTINF:-1 tvg-name="Music Box Classic" group-title="音乐" tvg-logo="https://musicboxclassic.com/music_box_classic_logo.png",Music Box Classic
 http://88.212.15.50/live/mb_classic/index.m3u8
 #EXTINF:-1 tvg-name="Music Box Dance" group-title="音乐" tvg-logo="https://musicboxdance.com/music_box_dance_logo.png",Music Box Dance
@@ -1192,24 +1004,6 @@ https://lotus.stingray.com/manifest/classica-cla008-montreal/samsungtvplus/maste
 https://lotus.stingray.com/manifest/djazz-djaads-montreal/samsungtvplus/master.m3u8
 #EXTINF:-1 tvg-name="Stingray Easy Listening" group-title="音乐" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Stingray_Music_logo.svg/960px-Stingray_Music_logo.svg.png",Stingray Easy Listening
 https://lotus.stingray.com/manifest/ose-137ads-montreal/samsungtvplus/master.m3u8
-#EXTINF:-1 tvg-id="Twitch.EslCs" tvg-name="Twitch ESL CS2 电竞" tvg-logo="https://prototype-tv.local/logo/tw-eslcs.png" group-title="体育",Twitch ESL CS2 电竞
-twitchlive://eslcs
-#EXTINF:-1 tvg-id="Twitch.Chess24" tvg-name="Twitch Chess24 国际象棋" tvg-logo="https://prototype-tv.local/logo/tw-chess24.png" group-title="体育",Twitch Chess24 国际象棋
-twitchlive://chess24
-#EXTINF:-1 tvg-id="Twitch.TritonPoker" tvg-name="Twitch Triton Poker 扑克" tvg-logo="https://prototype-tv.local/logo/tw-tritonpoker.png" group-title="体育",Twitch Triton Poker 扑克
-twitchlive://tritonpoker
-#EXTINF:-1 tvg-id="Twitch.LexPoker" tvg-name="Twitch Lex Veldhuis 扑克" tvg-logo="https://prototype-tv.local/logo/tw-lexpoker.png" group-title="体育",Twitch Lex Veldhuis 扑克
-twitchlive://lexveldhuis
-#EXTINF:-1 tvg-id="Twitch.Football247" tvg-name="Twitch 24/7 足球赛事" tvg-logo="https://prototype-tv.local/logo/tw-football247.png" group-title="体育",Twitch 24/7 足球赛事
-twitchlive://letsplay24_7
-#EXTINF:-1 tvg-id="Twitch.Spontent" tvg-name="Twitch SPONTENT 排球足球" tvg-logo="https://prototype-tv.local/logo/tw-spontent.png" group-title="体育",Twitch SPONTENT 排球足球
-twitchlive://spontent
-#EXTINF:-1 tvg-id="Twitch.Poneeey" tvg-name="Twitch Poneeey 橄榄球" tvg-logo="https://prototype-tv.local/logo/tw-poneeey.png" group-title="体育",Twitch Poneeey 橄榄球
-twitchlive://poneeeyclub
-#EXTINF:-1 tvg-id="Twitch.Slakun" tvg-name="Twitch SlakunTV 足球赛事" tvg-logo="https://prototype-tv.local/logo/tw-slakun.png" group-title="体育",Twitch SlakunTV 足球赛事
-twitchlive://slakuntv
-#EXTINF:-1 tvg-id="Twitch.PickAndRoll" tvg-name="Twitch Pick and Roll 篮球" tvg-logo="https://prototype-tv.local/logo/tw-pickandroll.png" group-title="体育",Twitch Pick and Roll 篮球
-twitchlive://pickandrolltv
 #EXTINF:-1 tvg-name="Sony Sports Ten 3 Hindi" group-title="体育" tvg-logo="https://dtil.tmsimg.com/assets/GNLZZGG0025TCMR.png?lock=720x540",Sony Sports Ten 3 Hindi
 https://r2.amml.in/sony-ten-3-hd/live.m3u8
 #EXTINF:-1 tvg-name="hr-fernsehen" group-title="德国" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/HR-Fernsehen_Logo_2023.svg/960px-HR-Fernsehen_Logo_2023.svg.png",hr-fernsehen
@@ -1226,8 +1020,6 @@ https://mcdn.ndr.de/ndr/hls/ndr_fs/ndr_hh/master.m3u8
 https://wdr-live.ard-mcdn.de/wdr/live/hls/de/master.m3u8
 #EXTINF:-1 tvg-name="NTV (Russia)" group-title="俄罗斯" tvg-logo="https://i.imgur.com/9r1BKzK.png",NTV (Russia)
 http://31.148.5.241/kanal_4/index.m3u8
-#EXTINF:-1 tvg-name="NHK World Premium" group-title="日本" tvg-logo="https://i.imgur.com/4ESi2La.png",NHK World Premium
-https://media-tyo.hls.nhkworld.jp/hls/wp/live/master.m3u8
 #EXTINF:-1 tvg-name="TV Chosun" group-title="韩国" tvg-logo="https://i.imgur.com/62EwaCG.png",TV Chosun
 http://onair.cdn.tvchosun.com/origin1/_definst_/tvchosun_s1/playlist.m3u8
 #EXTINF:-1 tvg-name="Domashniy" group-title="俄罗斯" tvg-logo="https://i.imgur.com/WaLwOyt.jpeg",Domashniy

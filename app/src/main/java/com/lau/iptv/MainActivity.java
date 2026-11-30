@@ -129,7 +129,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_CHIP_ORDER = "chip_order_v1";
     private static final String KEY_ASSET_VER = "asset_ver";
     /** 内置频道表版本号：每次变更内置表后 +1，自动把用户切回内置源 + 全部分类 */
-    private static final int ASSET_VER = 23;
+    private static final int ASSET_VER = 25;
     /** v1.21 实时简中字幕：旁路服务地址、开关、范围、时钟偏移 */
     private static final String KEY_SUBTITLE_ON = "subtitle_on";
     private static final String KEY_SUBTITLE_URL = "subtitle_url";
@@ -819,8 +819,6 @@ public class MainActivity extends AppCompatActivity {
                         || (cat == Catalog.CAT_CCTV && c.name.replace(" ", "").startsWith("CCTV-5"));
             case "音乐":
                 return isMusic(c);
-            case "Twitch":
-                return "Twitch".equals(c.platform);
             case "YouTube":
                 return "YouTube".equals(c.platform);
             default:
@@ -891,12 +889,12 @@ public class MainActivity extends AppCompatActivity {
 
     /** v1.20：国内大分类 + 港澳台 + 内容分类 + 平台分类 + 海外国别分类；「全部」固定首位 */
     private static final String[] BASE_CHIPS = {"全部", "收藏", "最近", "央视", "卫视", "地方台",
-            "香港", "台湾", "澳门", "体育", "音乐", "Twitch", "YouTube",
+            "香港", "台湾", "澳门", "体育", "音乐", "YouTube",
             "美国", "日本", "英国", "德国", "韩国", "法国", "俄罗斯", "国际"};
 
     /** 平台分类：按 URL scheme 独立成类，内部仍按音乐 / 体育 / 新闻二次分区 */
     private static boolean isPlatformChip(String chip) {
-        return "Twitch".equals(chip) || "YouTube".equals(chip);
+        return "YouTube".equals(chip);
     }
 
     /** 依据当前频道表 + 用户自定义顺序重建 chips 行 */
