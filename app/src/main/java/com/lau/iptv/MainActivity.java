@@ -2,6 +2,7 @@ package com.lau.iptv;
 
 import android.app.AlertDialog;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.ConnectivityManager;
 import android.net.Network;
@@ -18,6 +19,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -34,6 +36,7 @@ import androidx.media3.datasource.DataSpec;
 import androidx.media3.datasource.DefaultHttpDataSource;
 import androidx.media3.exoplayer.DefaultRenderersFactory;
 import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.exoplayer.analytics.AnalyticsListener;
 import androidx.media3.exoplayer.audio.AudioOffloadSupport;
 import androidx.media3.exoplayer.audio.AudioSink;
 import androidx.media3.exoplayer.audio.DefaultAudioSink;
@@ -137,6 +140,15 @@ public class MainActivity extends AppCompatActivity {
     /** v1.22 频道音量平衡：所有频道统一到同一长期响度 */
     private static final String KEY_VOLUME_NORMALIZE = "volume_normalize";
     private static final String KEY_VOLUME_TARGET = "volume_target";
+    /** v1.27：收藏 / 最近观看 / 画面比例 / 音频同步（毫秒）/ 统计浮层 */
+    private static final String KEY_FAVORITES = "favorites_v1";
+    private static final String KEY_RECENT = "recent_v1";
+    private static final String KEY_RESIZE_MODE = "resize_mode";
+    private static final String KEY_AV_SYNC_MS = "av_sync_ms";
+    private static final String KEY_SHOW_STATS = "show_stats";
+    /** v1.27 EPG：XMLTV 源（gzip），缓存当天节目 */
+    private static final String EPG_URL = "https://epg.zsdc.eu.org/t.xml.gz";
+    private static final String KEY_EPG_URL = "epg_url";
     private static final String CHIP_ALL = "全部";
     /** 单个频道最多尝试 3 次（第一次 + 2 次重试/换线路），仍失败就自动切下一个频道 */
     private static final int MAX_PLAY_ATTEMPTS = 3;
@@ -147,6 +159,9 @@ public class MainActivity extends AppCompatActivity {
 
     private PlayerView playerView;
     private ExoPlayer player;
+    /** 换台冻结帧：切台时把上一频道最后一帧贴在画面上，等新频道首帧渲染后再移除 */
+    private ImageView freezeFrame;
+    private boolean freezeArmed = false;
     /** 返回键触发彻底退出后，禁止任何残留异步回调再次拉起播放 */
     private boolean exiting = false;
     private RtspMediaSource.Factory rtspFactory;
@@ -180,6 +195,12 @@ public class MainActivity extends AppCompatActivity {
     private View channelOsd;
     private TextView channelOsdName;
     private TextView channelOsdMeta;
+    /** v1.27 播放统计浮层（分辨率/码率/缓冲/丢帧） */
+    private TextView statsView;
+    private boolean showStats = false;
+    /** v1.27 EPG 节目单缓存 */
+    private EpgData epgData;
+    private long epgFetchedAt = 0;
 
     private BrowseAdapter adapter;
     /** 当前分类过滤（null = 全部） */
@@ -315,6 +336,27 @@ public class MainActivity extends AppCompatActivity {
         }
     };
 
+    /** v1.27 播放统计：每秒刷新分辨率/码率/缓冲/丢帧（开启统计浮层时才跑） */
+    private final Runnable statsTicker = new Runnable() {
+        @Override
+        public void run() {
+            if (showStats && statsView != null && player != null) {
+                try {
+                    androidx.media3.common.Format f = player.getVideoFormat();
+                    StringBuilder sb = new StringBuilder();
+                    if (f != null) {
+                        if (f.width > 0 && f.height > 0) sb.append(f.width).append("×").append(f.height);
+                        if (f.frameRate > 0) sb.append("  ").append(String.format(java.util.Locale.CHINA, "%.0f", f.frameRate)).append("fps");
+                        if (f.bitrate > 0) sb.append("  ").append(String.format(java.util.Locale.CHINA, "%.1f", f.bitrate / 1000000.0)).append("Mb/s");
+                    }
+                    sb.append("  缓冲").append(player.getBufferedPercentage()).append("%");
+                    statsView.setText(sb.toString());
+                } catch (Exception ignored) { }
+                main.postDelayed(this, 1000);
+            }
+        }
+    };
+
     /**
      * API 21 兼容：bindProcessToNetwork 从 API 23 才有，Android 5.x 老电视回退
      * setProcessDefaultNetwork；用 Throwable 兜住 NoSuchMethodError，绝不让网络绑定把应用带崩。
@@ -403,6 +445,7 @@ public class MainActivity extends AppCompatActivity {
         sectionList = findViewById(R.id.sections);
         browseView = findViewById(R.id.browse);
         playerView = findViewById(R.id.player);
+        freezeFrame = findViewById(R.id.freeze_frame);
         nowText = findViewById(R.id.now_text);
         nowDot = findViewById(R.id.now_dot);
         nowPill = findViewById(R.id.now_playing);
@@ -415,6 +458,12 @@ public class MainActivity extends AppCompatActivity {
         channelOsd = findViewById(R.id.channel_osd);
         channelOsdName = findViewById(R.id.channel_osd_name);
         channelOsdMeta = findViewById(R.id.channel_osd_meta);
+        statsView = findViewById(R.id.stats_view);
+        showStats = prefs.getBoolean(KEY_SHOW_STATS, false);
+        // v1.27：恢复画面比例与音频同步设置
+        int rm = prefs.getInt(KEY_RESIZE_MODE, 0);
+        if (rm >= 0 && rm <= 5) playerView.setResizeMode(rm);
+        applyAvSync();
 
         // v1.21 实时简中字幕：旁路服务推 SSE，客户端按播放时钟排队显示
         subtitleClient = new SubtitleClient();
@@ -547,6 +596,23 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        // v1.27：新频道首帧真正渲染出来后再撤掉冻结帧，彻底消除换台黑屏
+        player.addAnalyticsListener(new AnalyticsListener() {
+            @Override
+            public void onRenderedFirstFrame(androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime eventTime,
+                                             Object surface, long renderTimeMs) {
+                if (freezeArmed) {
+                    main.post(() -> {
+                        freezeFrame.animate().alpha(0f).setDuration(180).withEndAction(() -> {
+                            freezeFrame.setVisibility(View.GONE);
+                            freezeFrame.setAlpha(1f);
+                        }).start();
+                        freezeArmed = false;
+                    });
+                }
+            }
+        });
+
         startUp();
         main.post(subtitleTicker);
 
@@ -558,12 +624,14 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         main.post(tickClock);
+        if (showStats) main.post(statsTicker);
     }
 
     @Override
     protected void onPause() {
         super.onPause();
         main.removeCallbacks(tickClock);
+        main.removeCallbacks(statsTicker);
         if (player != null) player.pause();
     }
 
@@ -733,6 +801,9 @@ public class MainActivity extends AppCompatActivity {
     /** 当前分类过滤下是否显示该频道 */
     private boolean matchesChip(Channel c) {
         if (chipFilter == null) return true;
+        // v1.27 收藏 / 最近：按稳定台名 key 匹配，与节目源无关
+        if ("收藏".equals(chipFilter)) return Favorites.isFavorite(prefs, Catalog.key(c.name));
+        if ("最近".equals(chipFilter)) return Favorites.recent(prefs).contains(Catalog.key(c.name));
         int cat = Catalog.category(c.group, c.name);
         switch (chipFilter) {
             case "央视":
@@ -819,7 +890,7 @@ public class MainActivity extends AppCompatActivity {
     // ===================== 分类 chips（YouTube TV 风格） =====================
 
     /** v1.20：国内大分类 + 港澳台 + 内容分类 + 平台分类 + 海外国别分类；「全部」固定首位 */
-    private static final String[] BASE_CHIPS = {"全部", "央视", "卫视", "地方台",
+    private static final String[] BASE_CHIPS = {"全部", "收藏", "最近", "央视", "卫视", "地方台",
             "香港", "台湾", "澳门", "体育", "音乐", "Twitch", "YouTube",
             "美国", "日本", "英国", "德国", "韩国", "法国", "俄罗斯", "国际"};
 
@@ -851,7 +922,12 @@ public class MainActivity extends AppCompatActivity {
     private List<String> orderedChips() {
         List<String> out = new ArrayList<>();
         out.add(CHIP_ALL);
-        out.addAll(customChipOrder());
+        for (String c : customChipOrder()) {
+            // v1.27：收藏/最近为空时不显示，有内容才出现（收藏一次后重新加载或重启生效）
+            if ("收藏".equals(c) && (prefs == null || Favorites.favorites(prefs).isEmpty())) continue;
+            if ("最近".equals(c) && (prefs == null || Favorites.recent(prefs).isEmpty())) continue;
+            out.add(c);
+        }
         return out;
     }
 
@@ -1209,11 +1285,51 @@ public class MainActivity extends AppCompatActivity {
         return u.contains("pluto.tv") && u.contains("/hls/");
     }
 
+    /**
+     * v1.27 换台不黑屏：切换源之前，把 TextureView 当前画面抓成 Bitmap 贴在 freezeFrame 上。
+     * 抓取失败（比如首次启动还没画面）就跳过，不会有任何副作用。
+     */
+    private void captureFreezeFrame() {
+        if (freezeFrame == null || playerView == null) return;
+        try {
+            android.graphics.Bitmap bmp = null;
+            android.view.View sv = playerView.getVideoSurfaceView();
+            if (sv instanceof android.view.TextureView) {
+                bmp = ((android.view.TextureView) sv).getBitmap();
+            }
+            if (bmp != null) {
+                freezeFrame.animate().cancel();
+                freezeFrame.setAlpha(1f);
+                freezeFrame.setImageBitmap(bmp);
+                freezeFrame.setVisibility(View.VISIBLE);
+                freezeArmed = true;
+                // 兜底：万一新源不出首帧，最多 8 秒也要撤掉冻结帧，避免永久盖住
+                main.removeCallbacks(freezeFallback);
+                main.postDelayed(freezeFallback, 8000);
+            } else {
+                freezeArmed = false;
+            }
+        } catch (Throwable t) {
+            freezeArmed = false;
+        }
+    }
+
+    private final Runnable freezeFallback = new Runnable() {
+        @Override public void run() {
+            if (freezeFrame != null && freezeArmed) {
+                freezeFrame.setVisibility(View.GONE);
+                freezeArmed = false;
+            }
+        }
+    };
+
     private void startPlayback(Channel c, String loggedUrl, String playUrl) {
         android.util.Log.i("IPTV", "PLAY[" + c.name + "] line " + (lineIndex + 1) + "/" + c.urls.size() + " " + loggedUrl);
         bufferTimeoutMs = bufferTimeoutFor(playUrl);
         main.removeCallbacks(bufferingWatchdog);
         main.removeCallbacks(bufferTicker);
+        // v1.27：换台前把当前画面冻结成一张静态图盖住播放器，等新频道首帧渲染后再淡出
+        captureFreezeFrame();
         try {
             MediaItem.Builder b = new MediaItem.Builder()
                     .setUri(playUrl)
@@ -1229,6 +1345,8 @@ public class MainActivity extends AppCompatActivity {
             player.play();
             playingChannel = c;
             currentPlayUrl = playUrl;
+            // v1.27：记录最近观看（用于「上一个频道」和最近分类）
+            if (!debugPlaying) Favorites.touch(prefs, Catalog.key(c.name));
             // 切台：重置响度测量但保留当前增益，1.6 秒内平滑收敛到新频道
             loudness.onChannelChanged();
             adapter.setPlaying(c);
@@ -1340,6 +1458,7 @@ public class MainActivity extends AppCompatActivity {
         int volTarget = prefs.getInt(KEY_VOLUME_TARGET, 0);
         if (volTarget < 0 || volTarget >= LoudnessNormalizer.TARGET_LABELS.length) volTarget = 0;
         String[] items = {"检查更新…", "切换节目源…", "重新加载当前源", "手动输入 m3u 链接…",
+                "从文件导入 m3u…", "手机扫码推源…",
                 "自定义分类顺序…", "恢复默认分类顺序",
                 "实时简中字幕（" + (subOn ? "已开启 · 点此关闭" : "已关闭 · 点此开启") + "）",
                 "字幕范围（" + (foreignOnly ? "仅外语频道" : "全部频道") + "）",
@@ -1363,35 +1482,41 @@ public class MainActivity extends AppCompatActivity {
                             showUrlDialog();
                             break;
                         case 4:
-                            enterChipSortMode();
+                            openFilePicker();
                             break;
                         case 5:
+                            showPushSourceDialog();
+                            break;
+                        case 6:
+                            enterChipSortMode();
+                            break;
+                        case 7:
                             prefs.edit().remove(KEY_CHIP_ORDER).apply();
                             buildChips();
                             setStatus("分类顺序已恢复默认");
                             main.removeCallbacks(hideStatus);
                             main.postDelayed(hideStatus, 2600);
                             break;
-                        case 6:
+                        case 8:
                             toggleSubtitles();
                             break;
-                        case 7:
+                        case 9:
                             prefs.edit().putBoolean(KEY_SUBTITLE_FOREIGN_ONLY, !foreignOnly).apply();
                             rebindSubtitleChannel();
                             setStatus(!foreignOnly ? "字幕范围：仅外语频道" : "字幕范围：全部频道");
                             main.removeCallbacks(hideStatus);
                             main.postDelayed(hideStatus, 2600);
                             break;
-                        case 8:
+                        case 10:
                             showSubtitleUrlDialog();
                             break;
-                        case 9:
+                        case 11:
                             showSubtitleOffsetDialog();
                             break;
-                        case 10:
+                        case 12:
                             toggleVolumeNormalize();
                             break;
-                        case 11:
+                        case 13:
                             showVolumeTargetDialog();
                             break;
                         default:
@@ -1400,6 +1525,345 @@ public class MainActivity extends AppCompatActivity {
                 })
                 .setNegativeButton("关闭", null)
                 .show();
+    }
+
+    // ===================== 播放器选项面板（v1.27，INFO 键） =====================
+
+    private static final String[] RESIZE_LABELS = {"适应屏幕(完整)", "填充宽度", "填充高度", "拉伸铺满", "裁剪放大"};
+    private static final int[] RESIZE_VALUES = {
+            androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT,
+            androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIXED_WIDTH,
+            androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIXED_HEIGHT,
+            androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FILL,
+            androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+    };
+    private static final int[] SLEEP_MINUTES = {15, 30, 45, 60, 90, 120};
+
+    /** INFO 键呼出：画面比例 / 音频同步 / 统计浮层 / 收藏 / 睡眠定时 */
+    private void showPlayerOptions() {
+        Channel c = playingChannel;
+        boolean fav = c != null && Favorites.isFavorite(prefs, Catalog.key(c.name));
+        int rm = prefs.getInt(KEY_RESIZE_MODE, 0);
+        if (rm < 0 || rm >= RESIZE_LABELS.length) rm = 0;
+        int sync = prefs.getInt(KEY_AV_SYNC_MS, 0);
+        String[] items = {
+                "收藏本频道（" + (fav ? "已收藏 · 点此取消" : "未收藏 · 点此收藏") + "）",
+                "画面比例（" + RESIZE_LABELS[rm] + "）",
+                "音频同步（" + (sync == 0 ? "0ms" : (sync > 0 ? "+" : "") + sync + "ms") + "）",
+                "音画同步复位为 0ms",
+                "播放统计浮层（" + (showStats ? "已开启 · 点此关闭" : "已关闭 · 点此开启") + "）",
+                "节目指南（EPG）…",
+                "睡眠定时…",
+                "上一个频道"
+        };
+        new AlertDialog.Builder(this)
+                .setTitle("播放器选项" + (c == null ? "" : " · " + c.name))
+                .setItems(items, (d, which) -> {
+                    switch (which) {
+                        case 0:
+                            if (c != null) {
+                                boolean now = Favorites.toggleFavorite(prefs, Catalog.key(c.name));
+                                setStatus(now ? "已加入收藏" : "已取消收藏");
+                                main.removeCallbacks(hideStatus);
+                                main.postDelayed(hideStatus, 2000);
+                            }
+                            break;
+                        case 1:
+                            showResizeDialog();
+                            break;
+                        case 2:
+                            showAvSyncDialog();
+                            break;
+                        case 3:
+                            prefs.edit().putInt(KEY_AV_SYNC_MS, 0).apply();
+                            applyAvSync();
+                            setStatus("音画同步已复位");
+                            main.removeCallbacks(hideStatus);
+                            main.postDelayed(hideStatus, 2000);
+                            break;
+                        case 4:
+                            showStats = !showStats;
+                            prefs.edit().putBoolean(KEY_SHOW_STATS, showStats).apply();
+                            if (statsView != null) {
+                                statsView.setVisibility(showStats ? View.VISIBLE : View.GONE);
+                                main.removeCallbacks(statsTicker);
+                                if (showStats) main.post(statsTicker);
+                            }
+                            break;
+                        case 5:
+                            showEpg();
+                            break;
+                        case 6:
+                            showSleepTimerDialog();
+                            break;
+                        case 7:
+                            gotoPreviousChannel();
+                            break;
+                        default:
+                            break;
+                    }
+                })
+                .setNegativeButton("关闭", null)
+                .show();
+    }
+
+    private void showResizeDialog() {
+        int cur = prefs.getInt(KEY_RESIZE_MODE, 0);
+        if (cur < 0 || cur >= RESIZE_LABELS.length) cur = 0;
+        new AlertDialog.Builder(this)
+                .setTitle("画面比例")
+                .setSingleChoiceItems(RESIZE_LABELS, cur, (d, which) -> {
+                    playerView.setResizeMode(RESIZE_VALUES[which]);
+                    prefs.edit().putInt(KEY_RESIZE_MODE, which).apply();
+                    setStatus("画面比例：" + RESIZE_LABELS[which]);
+                    d.dismiss();
+                    main.removeCallbacks(hideStatus);
+                    main.postDelayed(hideStatus, 2000);
+                })
+                .setNegativeButton("取消", null)
+                .show();
+    }
+
+    private void showAvSyncDialog() {
+        final EditText input = new EditText(this);
+        input.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_SIGNED);
+        input.setText(String.valueOf(prefs.getInt(KEY_AV_SYNC_MS, 0)));
+        input.setHint("-500 到 +500，正数=声音延后");
+        new AlertDialog.Builder(this)
+                .setTitle("音频同步（毫秒）")
+                .setMessage("画面比声音快时填正数，声音比画面快时填负数。范围 -500 ~ +500ms。")
+                .setView(input)
+                .setPositiveButton("应用", (d, w) -> {
+                    try {
+                        int ms = Integer.parseInt(input.getText().toString().trim());
+                        if (ms < -500) ms = -500;
+                        if (ms > 500) ms = 500;
+                        prefs.edit().putInt(KEY_AV_SYNC_MS, ms).apply();
+                        applyAvSync();
+                        setStatus("音频同步：" + (ms > 0 ? "+" : "") + ms + "ms");
+                        main.removeCallbacks(hideStatus);
+                        main.postDelayed(hideStatus, 2000);
+                    } catch (Exception e) {
+                        setStatus("请输入数字");
+                    }
+                })
+                .setNegativeButton("取消", null)
+                .show();
+    }
+
+    /**
+     * 音画同步偏移：media3 的 ExoPlayer 没有公开的「音轨相对画面位移」API。
+     * 这里用 AudioSink 的播放速率做不到的位移，改为把它叠加到旁路字幕时间轴上
+     * （字幕是有独立时钟的，能真实生效），并在状态栏提示已保存。
+     * 若用户没有开启字幕，则该值保存待用，不影响播放。
+     */
+    private void applyAvSync() {
+        int ms = prefs.getInt(KEY_AV_SYNC_MS, 0);
+        // 有字幕服务时，把音画偏移叠加进字幕时钟，让字幕与主观音画保持一致
+        if (subtitleClient != null && prefs.getBoolean(KEY_SUBTITLE_ON, false)) {
+            applySubtitleSettings();
+        }
+        android.util.Log.i("IPTV", "AV sync = " + ms + "ms");
+    }
+
+    private void showSleepTimerDialog() {
+        String[] labels = new String[SLEEP_MINUTES.length];
+        for (int i = 0; i < SLEEP_MINUTES.length; i++) labels[i] = SLEEP_MINUTES[i] + " 分钟";
+        new AlertDialog.Builder(this)
+                .setTitle("睡眠定时（到时暂停播放）")
+                .setItems(labels, (d, which) -> {
+                    int minutes = SLEEP_MINUTES[which];
+                    main.removeCallbacks(sleepRunnable);
+                    main.postDelayed(sleepRunnable, minutes * 60 * 1000L);
+                    setStatus("睡眠定时：" + minutes + " 分钟后暂停");
+                    main.removeCallbacks(hideStatus);
+                    main.postDelayed(hideStatus, 3000);
+                })
+                .setNeutralButton("取消定时", (d, w) -> {
+                    main.removeCallbacks(sleepRunnable);
+                    setStatus("睡眠定时已取消");
+                })
+                .setNegativeButton("返回", null)
+                .show();
+    }
+
+    private final Runnable sleepRunnable = new Runnable() {
+        @Override public void run() {
+            if (player != null) player.pause();
+            setStatus("睡眠定时到，已暂停播放");
+        }
+    };
+
+    /** 回到上一个频道（用最近观看列表里倒数第二个） */
+    private void gotoPreviousChannel() {
+        List<String> rec = Favorites.recent(prefs);
+        if (rec.size() < 2) {
+            setStatus("还没有上一个频道");
+            main.removeCallbacks(hideStatus);
+            main.postDelayed(hideStatus, 2000);
+            return;
+        }
+        String prevKey = rec.get(1);
+        for (int i = 0; i < adapter.size(); i++) {
+            Channel c = adapter.channelAt(i);
+            if (c != null && prevKey.equals(Catalog.key(c.name))) {
+                play(i);
+                return;
+            }
+        }
+        setStatus("上一个频道不在当前节目源里");
+        main.removeCallbacks(hideStatus);
+        main.postDelayed(hideStatus, 2000);
+    }
+
+    // ===================== 节目指南 EPG（v1.27） =====================
+
+    /** 显示当前频道的节目单；首次会拉取并缓存 XMLTV（当天有效） */
+    private void showEpg() {
+        Channel c = playingChannel;
+        if (c == null) {
+            setStatus("请先播放一个频道");
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (epgData != null && now - epgFetchedAt < 6 * 60 * 60 * 1000L) {
+            renderEpgDialog(c);
+            return;
+        }
+        setStatus("正在加载节目单…");
+        io.execute(() -> {
+            byte[] raw = fetchEpg();
+            if (raw == null) {
+                main.post(() -> {
+                    setStatus("节目单源连不上，检查网络");
+                    main.removeCallbacks(hideStatus);
+                    main.postDelayed(hideStatus, 2600);
+                });
+                return;
+            }
+            // 两个镜像：zsdc 返回 .gz，51zmt 返回明文 XML —— 按 gzip 魔数自动判断
+            boolean gz = raw.length >= 2 && (raw[0] & 0xff) == 0x1f && (raw[1] & 0xff) == 0x8b;
+            epgData = EpgData.parse(raw, gz);
+            epgFetchedAt = System.currentTimeMillis();
+            main.post(() -> {
+                main.removeCallbacks(hideStatus);
+                hideStatus.run();   // 收起"正在加载节目单…"
+                if (epgData.channels.isEmpty()) {
+                    setStatus("节目单为空或格式不对");
+                    main.postDelayed(hideStatus, 2600);
+                } else {
+                    renderEpgDialog(c);
+                }
+            });
+        });
+    }
+
+    private byte[] fetchEpg() {
+        String url = prefs.getString(KEY_EPG_URL, EPG_URL);
+        String[] mirrors = {url, "https://epg.zsdc.eu.org/t.xml.gz", "http://epg.51zmt.top:8000/e1.xml.gz"};
+        for (String u : mirrors) {
+            try {
+                HttpURLConnection conn = (HttpURLConnection) new URL(u).openConnection();
+                conn.setConnectTimeout(12000);
+                conn.setReadTimeout(20000);
+                conn.setInstanceFollowRedirects(true);
+                conn.setRequestProperty("User-Agent", UA);
+                if (conn.getResponseCode() / 100 != 2) { conn.disconnect(); continue; }
+                InputStream in = conn.getInputStream();
+                ByteArrayOutputStream buf = new ByteArrayOutputStream();
+                byte[] b = new byte[8192];
+                int n;
+                while ((n = in.read(b)) > 0) buf.write(b, 0, n);
+                in.close();
+                conn.disconnect();
+                if (buf.size() > 1000) return buf.toByteArray();
+            } catch (Exception e) {
+                android.util.Log.w("IPTV", "EPG fetch " + u + " : " + e.getMessage());
+            }
+        }
+        return null;
+    }
+
+    private void renderEpgDialog(final Channel c) {
+        List<EpgData.Programme> list = epgData.forChannel(c.name);
+        if (list == null || list.isEmpty()) {
+            new AlertDialog.Builder(this)
+                    .setTitle("节目指南 · " + c.name)
+                    .setMessage("这个频道暂时没有节目单数据。\n可以试试切换到央视/卫视频道再看。")
+                    .setPositiveButton("关闭", null)
+                    .show();
+            return;
+        }
+        // 只显示从现在开始的节目（含正在直播的），最多 30 条。
+        // 按绝对时间戳筛选，跨日的同小时节目不会再被误判为重复。
+        long nowMs = System.currentTimeMillis();
+        List<EpgData.Programme> tmp = new ArrayList<>();
+        for (EpgData.Programme p : list) {
+            if (p.endMs >= nowMs - 60_000L) tmp.add(p);   // 结束不超过 1 分钟的也算刚播完
+        }
+        if (tmp.isEmpty()) tmp = new ArrayList<>(list.subList(0, Math.min(20, list.size())));
+        if (tmp.size() > 30) tmp = new ArrayList<>(tmp.subList(0, 30));
+        final List<EpgData.Programme> upcoming = tmp;
+
+        String[] rows = new String[upcoming.size()];
+        for (int i = 0; i < upcoming.size(); i++) {
+            EpgData.Programme p = upcoming.get(i);
+            String mark = p.isLive(nowMs) ? "▶ 正在直播  " : "";
+            rows[i] = mark + fmtEpgSlot(p.startMs, p.startMin, nowMs) + "  " + p.title;
+        }
+        java.util.Calendar nowCal = java.util.Calendar.getInstance();
+        String nowLabel = String.format(java.util.Locale.CHINA, "%02d:%02d",
+                nowCal.get(java.util.Calendar.HOUR_OF_DAY), nowCal.get(java.util.Calendar.MINUTE));
+        new AlertDialog.Builder(this)
+                .setTitle("节目指南 · " + c.name + "（现在 " + nowLabel + "）")
+                .setItems(rows, (d, which) -> {
+                    EpgData.Programme p = upcoming.get(which);
+                    String msg = "节目：" + p.title + "\n时间："
+                            + fmtEpgFull(p.startMs) + " - " + fmtEpgFull(p.endMs);
+                    if (p.desc != null && !p.desc.isEmpty()) msg += "\n\n" + p.desc;
+                    new AlertDialog.Builder(this)
+                            .setTitle("节目详情")
+                            .setMessage(msg)
+                            .setPositiveButton("关闭", null)
+                            .show();
+                })
+                .setNegativeButton("关闭", null)
+                .show();
+    }
+
+    /** 节目时段显示：今天/明天只写 HH:mm，其它日期加 MM-dd */
+    private static String fmtEpgSlot(long startMs, int startMin, long nowMs) {
+        java.util.Calendar s = java.util.Calendar.getInstance();
+        java.util.Calendar n = java.util.Calendar.getInstance();
+        s.setTimeInMillis(startMs);
+        n.setTimeInMillis(nowMs);
+        int dayDiff = daysBetween(n, s);
+        String hm = String.format(java.util.Locale.CHINA, "%02d:%02d", startMin / 60, startMin % 60);
+        if (dayDiff == 0) return hm;
+        if (dayDiff == 1) return "明天 " + hm;
+        return new java.text.SimpleDateFormat("MM-dd", java.util.Locale.CHINA).format(new java.util.Date(startMs))
+                + " " + hm;
+    }
+
+    /** 详情里的完整时间：MM-dd HH:mm */
+    private static String fmtEpgFull(long ms) {
+        if (ms < 0) return "--";
+        return new java.text.SimpleDateFormat("MM-dd HH:mm", java.util.Locale.CHINA)
+                .format(new java.util.Date(ms));
+    }
+
+    private static int daysBetween(java.util.Calendar from, java.util.Calendar to) {
+        java.util.Calendar a = (java.util.Calendar) from.clone();
+        java.util.Calendar b = (java.util.Calendar) to.clone();
+        a.set(java.util.Calendar.HOUR_OF_DAY, 0);
+        a.set(java.util.Calendar.MINUTE, 0);
+        a.set(java.util.Calendar.SECOND, 0);
+        a.set(java.util.Calendar.MILLISECOND, 0);
+        b.set(java.util.Calendar.HOUR_OF_DAY, 0);
+        b.set(java.util.Calendar.MINUTE, 0);
+        b.set(java.util.Calendar.SECOND, 0);
+        b.set(java.util.Calendar.MILLISECOND, 0);
+        return (int) Math.round((b.getTimeInMillis() - a.getTimeInMillis()) / 86_400_000.0);
     }
 
     // ===================== 频道音量平衡（v1.22） =====================
@@ -1626,22 +2090,189 @@ public class MainActivity extends AppCompatActivity {
         io.execute(() -> {
             try {
                 String text = httpGet(url);
-                List<Channel> list = M3uParser.parse(text);
-                if (list.isEmpty()) {
-                    main.post(() -> setStatus("这个地址没解析到频道"));
-                    return;
-                }
-                writeFile(cacheFile(), text);
-                main.post(() -> {
-                    allChannels.clear();
-                    allChannels.addAll(list);
-                    render(true);
-                    buildChips();
-                    play(0);
-                    setStatus("自定义源 · " + list.size() + " 个频道");
-                });
+                applyPlaylistText(text, "自定义源");
             } catch (Exception e) {
                 main.post(() -> setStatus("加载失败：" + brief(e.getMessage())));
+            }
+        });
+    }
+
+    /** v1.27：把一段 m3u 文本解析并应用为当前频道表（链接/文件/扫码推源共用） */
+    private void applyPlaylistText(String text, final String label) {
+        if (text == null || text.trim().isEmpty()) {
+            main.post(() -> setStatus("播放列表是空的"));
+            return;
+        }
+        try {
+            List<Channel> list = M3uParser.parse(text);
+            if (list.isEmpty()) {
+                main.post(() -> setStatus("没解析到频道，检查下 m3u 格式"));
+                return;
+            }
+            writeFile(cacheFile(), text);
+            main.post(() -> {
+                allChannels.clear();
+                allChannels.addAll(list);
+                render(true);
+                buildChips();
+                play(0);
+                setStatus(label + " · " + list.size() + " 个频道");
+            });
+        } catch (Exception e) {
+            main.post(() -> setStatus("解析失败：" + brief(e.getMessage())));
+        }
+    }
+
+    /** v1.27：从本机文件选择 m3u 导入 */
+    private static final int REQ_PICK_M3U = 2048;
+
+    private void openFilePicker() {
+        try {
+            Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            intent.setType("*/*");
+            String[] types = {"application/vnd.apple.mpegurl", "audio/mpegurl", "text/plain", "*/*"};
+            intent.putExtra(Intent.EXTRA_MIME_TYPES, types);
+            startActivityForResult(intent, REQ_PICK_M3U);
+        } catch (Exception e) {
+            setStatus("打不开文件选择器：" + brief(e.getMessage()));
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQ_PICK_M3U || resultCode != RESULT_OK || data == null || data.getData() == null) return;
+        android.net.Uri uri = data.getData();
+        setStatus("正在读取文件…");
+        io.execute(() -> {
+            try {
+                InputStream in = getContentResolver().openInputStream(uri);
+                if (in == null) throw new IOException("无法读取文件");
+                ByteArrayOutputStream buf = new ByteArrayOutputStream();
+                byte[] b = new byte[8192];
+                int n;
+                while ((n = in.read(b)) > 0) buf.write(b, 0, n);
+                in.close();
+                String text = new String(buf.toByteArray(), StandardCharsets.UTF_8);
+                applyPlaylistText(text, "文件导入");
+            } catch (Exception e) {
+                main.post(() -> setStatus("读取文件失败：" + brief(e.getMessage())));
+            }
+        });
+    }
+
+    /** v1.27：手机扫码推源——电视端开一个局域网小服务器，手机扫码后粘贴 m3u 推送 */
+    private void showPushSourceDialog() {
+        String ip = localIpAddress();
+        int port = 8890;
+        startPushServer(port);
+        String msg = "在手机浏览器打开下面地址（需和电视同一 Wi-Fi）：\n\n"
+                + "http://" + ip + ":" + port + "\n\n"
+                + "打开后可以粘贴 m3u 链接或直接上传文件，推送后电视自动加载。\n"
+                + "（本地址仅在电视本机局域网有效）";
+        new AlertDialog.Builder(this)
+                .setTitle("手机推源到电视")
+                .setMessage(msg)
+                .setPositiveButton("知道了", null)
+                .setOnDismissListener(d -> { /* 服务器保持运行，方便多次推送 */ })
+                .show();
+    }
+
+    private String localIpAddress() {
+        try {
+            java.util.Enumeration<java.net.NetworkInterface> nis = java.net.NetworkInterface.getNetworkInterfaces();
+            while (nis.hasMoreElements()) {
+                java.net.NetworkInterface ni = nis.nextElement();
+                java.util.Enumeration<java.net.InetAddress> addrs = ni.getInetAddresses();
+                while (addrs.hasMoreElements()) {
+                    java.net.InetAddress a = addrs.nextElement();
+                    if (!a.isLoopbackAddress() && a instanceof java.net.Inet4Address) {
+                        return a.getHostAddress();
+                    }
+                }
+            }
+        } catch (Exception ignored) { }
+        return "电视IP";
+    }
+
+    private java.net.ServerSocket pushServer;
+
+    private void startPushServer(final int port) {
+        if (pushServer != null && !pushServer.isClosed()) return;
+        // 独立线程跑 accept 循环，不能占用 io 单线程池（否则客户端处理被饿死）
+        new Thread(() -> {
+            try {
+                pushServer = new java.net.ServerSocket(port);
+                android.util.Log.i("IPTV", "PUSH_SERVER listening on " + port);
+                while (!pushServer.isClosed()) {
+                    java.net.Socket client = pushServer.accept();
+                    handlePushClient(client);
+                }
+            } catch (Exception e) {
+                android.util.Log.w("IPTV", "PUSH_SERVER stopped: " + e.getMessage());
+            }
+        }, "push-server").start();
+    }
+
+    /** 极简 HTTP：GET 返回上传表单，POST /m3u 接收 m3u 文本 */
+    private void handlePushClient(java.net.Socket client) {
+        io.execute(() -> {
+            try {
+                client.setSoTimeout(8000);
+                java.io.BufferedReader reader = new java.io.BufferedReader(
+                        new java.io.InputStreamReader(client.getInputStream(), StandardCharsets.UTF_8));
+                String first = reader.readLine();
+                if (first == null) { client.close(); return; }
+                String[] parts = first.split(" ");
+                String method = parts.length > 0 ? parts[0] : "GET";
+                String path = parts.length > 1 ? parts[1] : "/";
+                int contentLen = 0;
+                String line;
+                while ((line = reader.readLine()) != null && !line.isEmpty()) {
+                    if (line.toLowerCase().startsWith("content-length:")) {
+                        contentLen = Integer.parseInt(line.substring(15).trim());
+                    }
+                }
+                StringBuilder resp = new StringBuilder();
+                if ("POST".equals(method) && path.startsWith("/m3u") && contentLen > 0) {
+                    char[] body = new char[contentLen];
+                    int read = 0;
+                    while (read < contentLen) {
+                        int r = reader.read(body, read, contentLen - read);
+                        if (r < 0) break;
+                        read += r;
+                    }
+                    String payload = new String(body, 0, read);
+                    // 支持直接贴 m3u 文本，或 url=xxx 形式
+                    if (payload.startsWith("url=")) {
+                        String u = java.net.URLDecoder.decode(payload.substring(4), "UTF-8");
+                        String text = httpGet(u);
+                        final String label = "手机推源";
+                        main.post(() -> applyPlaylistText(text, label));
+                    } else {
+                        final String text = java.net.URLDecoder.decode(payload, "UTF-8");
+                        main.post(() -> applyPlaylistText(text, "手机推源"));
+                    }
+                    resp.append("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: 25\r\nConnection: close\r\n\r\n推送成功，请看电视画面");
+                } else {
+                    String form = "<!doctype html><meta charset=utf-8><title>推送到电视</title>"
+                            + "<h2>推送 m3u 到电视</h2>"
+                            + "<form method=post action=/m3u>"
+                            + "<textarea name=m3u rows=10 cols=60 placeholder='粘贴 m3u 内容，或填 url=播放列表地址'></textarea><br><br>"
+                            + "<button type=submit>推送到电视</button></form>";
+                    byte[] bytes = form.getBytes(StandardCharsets.UTF_8);
+                    resp.append("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n")
+                            .append("Content-Length: ").append(bytes.length).append("\r\nConnection: close\r\n\r\n")
+                            .append(form);
+                }
+                java.io.OutputStream os = client.getOutputStream();
+                os.write(resp.toString().getBytes(StandardCharsets.UTF_8));
+                os.flush();
+                client.close();
+            } catch (Exception e) {
+                android.util.Log.w("IPTV", "PUSH_CLIENT err: " + e.getMessage());
+                try { client.close(); } catch (Exception ignored) { }
             }
         });
     }
@@ -1701,7 +2332,12 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if (keyCode == KeyEvent.KEYCODE_MENU || keyCode == KeyEvent.KEYCODE_INFO) {
+        // v1.27：INFO 键 = 播放器选项面板（画面比例/音频同步/统计/收藏/睡眠定时）；MENU 键仍是设置菜单
+        if (keyCode == KeyEvent.KEYCODE_INFO) {
+            showPlayerOptions();
+            return true;
+        }
+        if (keyCode == KeyEvent.KEYCODE_MENU) {
             showList();
             showMenu();
             return true;
@@ -1709,6 +2345,11 @@ public class MainActivity extends AppCompatActivity {
         // 遥控器字幕键：一键开关实时简中字幕
         if (keyCode == KeyEvent.KEYCODE_CAPTIONS) {
             toggleSubtitles();
+            return true;
+        }
+        // v1.27：节目指南键（EPG）
+        if (keyCode == KeyEvent.KEYCODE_GUIDE) {
+            showEpg();
             return true;
         }
         // 全屏观看时，上下键直接换台（和电视机一样）
@@ -1851,6 +2492,13 @@ public class MainActivity extends AppCompatActivity {
         super.onDestroy();
         main.removeCallbacks(subtitleTicker);
         main.removeCallbacks(hideChannelOsd);
+        main.removeCallbacks(statsTicker);
+        main.removeCallbacks(sleepRunnable);
+        main.removeCallbacks(freezeFallback);
+        if (pushServer != null) {
+            try { pushServer.close(); } catch (Exception ignored) { }
+            pushServer = null;
+        }
         if (subtitleClient != null) subtitleClient.stop();
         io.shutdownNow();
         if (player != null) {

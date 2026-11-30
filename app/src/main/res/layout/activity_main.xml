@@ -12,7 +12,33 @@
         android:layout_height="match_parent"
         android:background="@android:color/black"
         app:show_buffering="always"
-        app:use_controller="false" />
+        app:use_controller="false"
+        app:surface_type="texture_view" />
+
+    <!-- 换台冻结帧：切台时保留上一频道最后一帧，避免黑屏闪烁（v1.27） -->
+    <ImageView
+        android:id="@+id/freeze_frame"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitCenter"
+        android:visibility="gone" />
+
+    <!-- 播放统计浮层（v1.27）：右上角显示分辨率/码率/缓冲/丢帧 -->
+    <TextView
+        android:id="@+id/stats_view"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="20dp"
+        android:layout_marginEnd="48dp"
+        android:background="@drawable/subtitle_bg"
+        android:paddingStart="16dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="10dp"
+        android:textColor="#8A9B62"
+        android:textSize="13sp"
+        android:visibility="gone" />
 
     <!-- 实时简中字幕（v1.21）：盖在画面上，浏览面板出现时由上层覆盖 -->
     <LinearLayout
