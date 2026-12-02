@@ -290,6 +290,9 @@ enum Catalog {
         if up0.hasPrefix("CCTV") || up0.hasPrefix("CGTN") || group.contains("央视") {
             return "中国大陆"
         }
+        // 分组已明确标注港澳台时直接采用（TVBS 等英文台名会被 TVB 关键词误判成香港）
+        let g = group.trimmingCharacters(in: .whitespaces)
+        if ["香港", "澳门", "台湾", "港澳台"].contains(g) { return g }
         let text = name + " " + group
         if name.hasChinese {
             if text.isMatching("澳门|澳视|澳亚|莲花|澳广视") { return "澳门" }
@@ -332,18 +335,27 @@ enum Catalog {
 
     static func isMusic(_ c: Channel) -> Bool { isMusic(name: c.name, group: c.group) }
 
-    /// 影视 / 剧场 / 动画 / 综艺 / 纪录，以及其余非音乐的内容频道
+    /// 电影 / 剧场 / 影院频道（v1.36）
     static func isMovie(name: String, group: String) -> Bool {
         let text = name + " " + group
-        let words = ["电影", "電影", "剧场", "劇場", "电视剧", "电视劇", "动画", "动漫", "漫畫",
-                     "影视", "影視", "影剧", "院线", "大片", "纪录", "紀錄", "综艺", "綜藝",
-                     "点播", "點播", "轮播", "輪播", "节目库", "節目庫", "影院", "頻道剧场"]
+        let up = (name + group).uppercased().replacingOccurrences(of: " ", with: "")
+        if up.contains("CHC") { return true }
+        let words = ["电影", "電影", "剧场", "劇場", "影院", "影劇", "影剧", "大片", "动作电影", "動作電影"]
         return words.contains(where: text.contains)
     }
 
-    static func isMovie(_ c: Channel) -> Bool {
-        isMovie(name: c.name, group: c.group)
+    static func isMovie(_ c: Channel) -> Bool { isMovie(name: c.name, group: c.group) }
+
+    /// 动画 / 动漫 / 少儿频道（v1.36）
+    static func isAnimation(name: String, group: String) -> Bool {
+        let text = name + " " + group
+        let up = (name + group).uppercased().replacingOccurrences(of: " ", with: "")
+        let words = ["动画", "動畫", "动漫", "動漫", "卡通", "少儿", "少兒", "儿童", "兒童", "宝贝", "寶貝", "亲子", "親子"]
+        return words.contains(where: text.contains)
+            || ["CARTOON", "NICKELODEON", "DISNEY", "BABYTV", "KIDS"].contains(where: up.contains)
     }
+
+    static func isAnimation(_ c: Channel) -> Bool { isAnimation(name: c.name, group: c.group) }
 
     // MARK: - 海外国家 / 地区分类
 

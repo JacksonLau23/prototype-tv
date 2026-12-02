@@ -6,7 +6,7 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 BUILD="$ROOT/build"
 APP="$BUILD/Prototype TV.app"
 OBJ="$BUILD/obj"
-VERSION="1.35"
+VERSION="1.36"
 
 rm -rf "$APP" "$OBJ"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$OBJ"
@@ -47,13 +47,23 @@ codesign --force --deep --sign - "$APP" >/dev/null 2>&1 || echo "警告：ad-hoc
 
 # ---------- 4. 分发包 ----------
 ZIP="$BUILD/Prototype-TV-macOS-${VERSION}.zip"
-rm -f "$ZIP"
+DMG="$BUILD/Prototype-TV-macOS-${VERSION}.dmg"
+STAGE="$BUILD/dmg-stage"
+rm -f "$ZIP" "$DMG"
+rm -rf "$STAGE"
+mkdir -p "$STAGE"
+cp -R "$APP" "$STAGE/"
 cd "$BUILD" && zip -qry "$ZIP" "Prototype TV.app"
 cd "$ROOT"
+# 生成 DMG（含 Applications 软链，双击即可安装）
+hdiutil create -volname "Prototype TV" -srcfolder "$STAGE" \
+    -ov -format UDZO -fs HFS+ "$DMG" >/dev/null
+rm -rf "$STAGE"
 
 echo
 echo "构建完成："
 echo "  $APP"
+echo "  $DMG"
 echo "  $ZIP"
 lipo -archs "$APP/Contents/MacOS/PrototypeTV" | sed 's/^/  架构: /'
 du -sh "$APP" | sed 's/^/  体积: /'

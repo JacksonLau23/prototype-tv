@@ -315,7 +315,10 @@ public final class Catalog {
             }
         }
         String n = name == null ? "" : name;
-        String text = n + " " + (group == null ? "" : group);
+        String g = group == null ? "" : group.trim();
+        // 分组已明确标注港澳台时直接采用（TVBS 等英文台名会被 TVB 关键词误判成香港）
+        if ("香港".equals(g) || "澳门".equals(g) || "台湾".equals(g) || "港澳台".equals(g)) return g;
+        String text = n + " " + g;
         if (n.matches(".*[\\u4e00-\\u9fa5].*")) {
             // 港澳台频道按台名线索细分，便于分 chips 浏览
             if (text.matches(".*(澳门|澳视|澳亚|莲花|澳广视).*")) return "澳门";

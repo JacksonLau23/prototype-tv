@@ -4,7 +4,7 @@ import Foundation
 enum SidebarCategory: String, Hashable, Identifiable, CaseIterable {
     case all, favorites, recent
     case cctv, sat, local, hongkong, taiwan, macao
-    case sport, music, movie, youtube
+    case sport, music, movie, animation, youtube
     case us, jp, uk, de, kr, fr, ru, intl
     case other
 
@@ -14,7 +14,7 @@ enum SidebarCategory: String, Hashable, Identifiable, CaseIterable {
     static let baseOrder: [SidebarCategory] = [
         .all, .favorites, .recent,
         .cctv, .sat, .local, .hongkong, .taiwan, .macao,
-        .sport, .music, .movie, .youtube,
+        .sport, .music, .movie, .animation, .youtube,
         .us, .jp, .uk, .de, .kr, .fr, .ru, .intl,
         .other
     ]
@@ -24,7 +24,7 @@ enum SidebarCategory: String, Hashable, Identifiable, CaseIterable {
         switch self {
         case .all, .favorites, .recent: return "常用"
         case .cctv, .sat, .local, .hongkong, .taiwan, .macao: return "国家 / 地区"
-        case .sport, .music, .movie, .youtube: return "内容分类"
+        case .sport, .music, .movie, .animation, .youtube: return "内容分类"
         case .us, .jp, .uk, .de, .kr, .fr, .ru, .intl: return "海外频道"
         case .other: return "其他"
         }
@@ -43,7 +43,8 @@ enum SidebarCategory: String, Hashable, Identifiable, CaseIterable {
         case .macao: return "澳门"
         case .sport: return "体育"
         case .music: return "音乐"
-        case .movie: return "影视"
+        case .movie: return "电影"
+        case .animation: return "动画"
         case .youtube: return "YouTube"
         case .us: return "美国"
         case .jp: return "日本"
@@ -70,6 +71,7 @@ enum SidebarCategory: String, Hashable, Identifiable, CaseIterable {
         case .sport: return "sportscourt"
         case .music: return "music.note"
         case .movie: return "film"
+        case .animation: return "sparkles.rectangle.stack"
         case .youtube: return "play.rectangle.fill"
         case .other: return "square.stack.3d.up"
         }
@@ -239,6 +241,8 @@ final class ChannelStore: ObservableObject {
             return all.filter { $0.playable && Catalog.isMusic($0) }
         case .movie:
             return all.filter { $0.playable && Catalog.isMovie($0) }
+        case .animation:
+            return all.filter { $0.playable && Catalog.isAnimation($0) }
         case .youtube:
             return all.filter { $0.playable && $0.platform == "YouTube" }
         case .us, .jp, .uk, .de, .kr, .fr, .ru, .intl:

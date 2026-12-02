@@ -17,6 +17,10 @@ struct PrototypeTVApp: App {
                 Button("重新载入内置频道表") { store.loadBuiltin() }
                     .keyboardShortcut("r", modifiers: [.command, .shift])
             }
+            CommandMenu("帮助") {
+                Button("检查更新…") { UpdateChecker.shared.check() }
+                    .keyboardShortcut("u", modifiers: [.command, .shift])
+            }
             CommandMenu("播放") {
                 Button(player.isPlaying ? "暂停" : "播放") { player.togglePlay() }
                     .disabled(player.channel == nil)

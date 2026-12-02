@@ -38,7 +38,7 @@ cd macos
 产物：
 
 - `build/Prototype TV.app`（universal，x86_64 + arm64，约 2.9 MB）
-- `build/Prototype-TV-macOS-1.35.zip`
+- `build/Prototype-TV-macOS-1.36.dmg`（推荐）/ `.zip`
 
 脚本会先用 CoreGraphics 画出图标、生成 `AppIcon.icns`，再分别编译两个架构、`lipo` 合并，最后做 ad-hoc 签名。
 
@@ -104,6 +104,8 @@ macos/
 > 2026-12 实测：新版 YouTube 网页已不再内联 `hlsManifestUrl`，`youtubei/v1/player` 需要额外的反爬令牌，因此两者都只作兜底。目前 `yt.chocolatemoo53.com` 是唯一稳定的 Invidious 实例，脚本里另有 4 个备用域名。
 
 ## 更新记录
+
+- **1.36**（2026-12）：侧栏新增「电影」「动画」分类；香港频道补到 15 个；修复 TVBS 被误归到香港/其他；新增「检查更新」菜单（⇧⌘U）；安装包改为 DMG
 
 - **1.35**（2026-12）：侧栏分类与安卓端对齐（新增香港/台湾/澳门、音乐、影视、8 个海外国别）；支持拖拽调整分类顺序并持久化
 

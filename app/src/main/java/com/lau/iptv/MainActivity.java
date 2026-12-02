@@ -129,7 +129,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_CHIP_ORDER = "chip_order_v1";
     private static final String KEY_ASSET_VER = "asset_ver";
     /** 内置频道表版本号：每次变更内置表后 +1，自动把用户切回内置源 + 全部分类 */
-    private static final int ASSET_VER = 26;
+    private static final int ASSET_VER = 27;
     /** v1.21 实时简中字幕：旁路服务地址、开关、范围、时钟偏移 */
     private static final String KEY_SUBTITLE_ON = "subtitle_on";
     private static final String KEY_SUBTITLE_URL = "subtitle_url";
@@ -819,6 +819,10 @@ public class MainActivity extends AppCompatActivity {
                         || (cat == Catalog.CAT_CCTV && c.name.replace(" ", "").startsWith("CCTV-5"));
             case "音乐":
                 return isMusic(c);
+            case "电影":
+                return isMovie(c);
+            case "动画":
+                return isAnimation(c);
             case "YouTube":
                 return "YouTube".equals(c.platform);
             default:
@@ -829,6 +833,24 @@ public class MainActivity extends AppCompatActivity {
                 }
                 return chipFilter.equals(c.region);
         }
+    }
+
+    /** 电影频道：电影 / 剧场 / CHC / 影院类（v1.35） */
+    private static boolean isMovie(Channel c) {
+        String text = (c.name == null ? "" : c.name) + " " + (c.group == null ? "" : c.group);
+        String up = text.toUpperCase().replace(" ", "");
+        if (up.contains("CHC")) return true;
+        if (text.matches(".*(电影|電影|影院|影劇|影剧|剧场|劇場|大片|怀旧剧场|動作電影|动作电影).*")) return true;
+        return false;
+    }
+
+    /** 动画 / 动漫频道（v1.35） */
+    private static boolean isAnimation(Channel c) {
+        String text = (c.name == null ? "" : c.name) + " " + (c.group == null ? "" : c.group);
+        String up = text.toUpperCase().replace(" ", "");
+        return text.matches(".*(动画|動畫|动漫|動漫|卡通|少儿|少兒|儿童|兒童|宝贝|寶貝|亲子|親子).*")
+                || up.contains("CARTOON") || up.contains("NICKELODEON") || up.contains("DISNEY")
+                || up.contains("BABYTV") || up.contains("KIDS");
     }
 
     /** 音乐类频道：音乐 / MTV / 嘻哈 / 说唱 / MV 台（v1.11 扩展） */
@@ -889,7 +911,7 @@ public class MainActivity extends AppCompatActivity {
 
     /** v1.20：国内大分类 + 港澳台 + 内容分类 + 平台分类 + 海外国别分类；「全部」固定首位 */
     private static final String[] BASE_CHIPS = {"全部", "收藏", "最近", "央视", "卫视", "地方台",
-            "香港", "台湾", "澳门", "体育", "音乐", "YouTube",
+            "香港", "台湾", "澳门", "体育", "音乐", "电影", "动画", "YouTube",
             "美国", "日本", "英国", "德国", "韩国", "法国", "俄罗斯", "国际"};
 
     /** 平台分类：按 URL scheme 独立成类，内部仍按音乐 / 体育 / 新闻二次分区 */
