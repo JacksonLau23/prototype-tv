@@ -111,16 +111,46 @@ final class PlayerEngine: ObservableObject {
         let lines = c.playableURLs
         guard lines.indices.contains(n) else { return }
         let urlString = lines[n]
-        guard let url = URL(string: urlString) else {
-            fallback(reason: "线路地址无效")
-            return
-        }
 
         lineIndex = n
         currentURL = urlString
         switching = false
         stallTicks = 0
         lastTime = 0
+        notice = ""
+
+        // YouTube 直播：地址带签名且绑 IP，先换成实时 HLS 清单再交给 AVPlayer
+        if YouTubeResolver.isYouTube(urlString) {
+            let id = YouTubeResolver.videoID(urlString)
+            if let cached = YouTubeResolver.shared.cachedURL(for: id) {
+                startPlayback(cached, line: n)
+                return
+            }
+            notice = "正在解析 YouTube 直播…"
+            isBuffering = true
+            YouTubeResolver.shared.resolve(videoID: id) { [weak self] result in
+                guard let self, self.channel?.id == c.id, self.lineIndex == n else { return }
+                switch result {
+                case .success(let hls):
+                    self.startPlayback(hls, line: n)
+                case .failure(let why):
+                    self.isBuffering = false
+                    self.fallback(reason: "YouTube 解析失败（\(why)）")
+                }
+            }
+            return
+        }
+
+        startPlayback(urlString, line: n)
+    }
+
+    private func startPlayback(_ urlString: String, line n: Int) {
+        guard let url = URL(string: urlString) else {
+            fallback(reason: "线路地址无效")
+            return
+        }
+
+        currentURL = urlString
         notice = ""
 
         let item = AVPlayerItem(url: url)

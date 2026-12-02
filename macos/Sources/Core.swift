@@ -13,9 +13,11 @@ struct Channel: Identifiable, Hashable {
     var order: Int
     var platform: String = ""
 
-    /// 能在 AVFoundation 里直接播放的线路（YouTube 伪协议需要额外解析，暂不支持）
+    /// 可播放线路：http(s) 直连 + ytlive://（播放前由 YouTubeResolver 换成真实 HLS 地址）
     var playableURLs: [String] {
-        urls.filter { !$0.hasPrefix("ytlive://") && !$0.hasPrefix("twitchlive://") }
+        urls.filter {
+            $0.hasPrefix("http://") || $0.hasPrefix("https://") || $0.hasPrefix("ytlive://")
+        }
     }
 
     var playable: Bool { !playableURLs.isEmpty }

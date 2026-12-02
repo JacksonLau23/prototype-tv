@@ -388,6 +388,7 @@ struct ChannelRow: View {
 
     private var subtitle: String {
         var parts: [String] = []
+        if channel.platform == "YouTube" { parts.append("YouTube") }
         if !channel.group.isEmpty { parts.append(channel.group) }
         if channel.urls.count > 1 { parts.append("\(channel.urls.count) 线路") }
         if parts.isEmpty { parts.append(channel.playable ? "直播" : "暂不支持") }

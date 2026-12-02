@@ -6,7 +6,7 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 BUILD="$ROOT/build"
 APP="$BUILD/Prototype TV.app"
 OBJ="$BUILD/obj"
-VERSION="1.32"
+VERSION="1.33"
 
 rm -rf "$APP" "$OBJ"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$OBJ"
@@ -39,7 +39,6 @@ lipo -create -output "$APP/Contents/MacOS/PrototypeTV" "$OBJ/arm64" "$OBJ/x86_64
 
 # ---------- 3. 组装 ----------
 cp "$ROOT/Info.plist" "$APP/Contents/Info.plist"
-sed -i '' "s|<string>1.32</string>|<string>${VERSION}</string>|" "$APP/Contents/Info.plist" 2>/dev/null || true
 cp "$ROOT/Resources/bjunicom.m3u" "$APP/Contents/Resources/bjunicom.m3u"
 cp "$ICNS" "$APP/Contents/Resources/AppIcon.icns"
 printf 'APPL????' > "$APP/Contents/PkgInfo"

@@ -5,6 +5,7 @@ Prototype TV 的 macOS 原生版本：用 SwiftUI + AVFoundation 重写的桌面
 ## 功能
 
 - **频道表**：内置 395 个频道、511 条线路，同名频道自动合并成一条，多条线路互为备份
+- **YouTube 直播**：11 个 24/7 频道（Lofi Girl、CNN 头条、NFL NBA 集锦…）播放前实时解析成 HLS 地址，缓存 15 分钟
 - **分类浏览**：全部 / 收藏 / 最近观看 / 央视 / 卫视 / 地方台 / 港澳台 / 体育 / 海外 / 其他，侧栏实时显示数量
 - **搜索**：按台名、分组、地区即时过滤
 - **播放**：AVFoundation 硬解 HLS，1080P 起播；失败自动切到下一条线路，卡顿超过 12 秒自动换源
@@ -35,7 +36,7 @@ cd macos
 产物：
 
 - `build/Prototype TV.app`（universal，x86_64 + arm64，约 2.9 MB）
-- `build/Prototype-TV-macOS-1.32.zip`
+- `build/Prototype-TV-macOS-1.33.zip`
 
 脚本会先用 CoreGraphics 画出图标、生成 `AppIcon.icns`，再分别编译两个架构、`lipo` 合并，最后做 ad-hoc 签名。
 
@@ -61,7 +62,7 @@ xattr -dr com.apple.quarantine "/Applications/Prototype TV.app"
 | --- | --- | --- |
 | 播放内核 | Media3 / ExoPlayer 1.4.1 | AVFoundation |
 | 频道表 | 同一份 `bjunicom.m3u` | 同一份 `bjunicom.m3u` |
-| YouTube 源 | 内置解析器（`ytlive://`） | 跳过（表里 11 条 YouTube 频道不出现在列表） |
+| YouTube 源 | 内置解析器（`ytlive://`） | 支持：Invidious 实例解析 `hlsUrl` + `local=true` 代理 |
 | RTSP 源 | 已在 v1.32 全部移除（MPEG-TS over RTP 不受支持） | 同样不支持 |
 | 分组浏览 | 顶部 chip + 国别分区 | 侧栏智能分类 |
 | EPG 节目单 | 支持（XMLTV） | 暂未实现 |
@@ -76,6 +77,7 @@ macos/
 │   ├── Core.swift           # 频道模型、Catalog 分类规则、M3U 解析
 │   ├── ChannelStore.swift   # 频道表加载、收藏、最近观看
 │   ├── PlayerEngine.swift   # AVPlayer 封装、备用线路与卡顿看门狗
+│   ├── YouTubeResolver.swift # ytlive:// → 实时 HLS 清单
 │   ├── Theme.swift          # 配色与通用控件
 │   └── UI.swift             # 三栏界面、播放页
 ├── Resources/bjunicom.m3u   # 与 Android 版同步的频道表
@@ -87,3 +89,14 @@ macos/
 ## 免责声明
 
 频道源来自公开网络，仅供个人学习与技术研究，请勿用于商业用途。所有内容版权归原 broadcaster 所有。
+
+## YouTube 直播源（v1.33）
+
+频道表里 YouTube 频道写成 `ytlive://<videoId>`，因为 YouTube 的 HLS 地址带 expire 签名、绑定请求方 IP，硬编码几小时就会失效。播放时由 `YouTubeResolver` 现场换取可播地址：
+
+1. 依次请求 Invidious 实例的 `/api/v1/videos/<id>`，取 `hlsUrl`
+2. 追加 `local=true`，让子清单与分片都走实例代理（否则签名对不上，客户端直连会 403）
+3. 成功后缓存 15 分钟，重复换台不再重复请求
+4. 全部失败则回落到下一条线路，并在播放器顶部提示原因
+
+> 2026-12 实测：新版 YouTube 网页已不再内联 `hlsManifestUrl`，`youtubei/v1/player` 需要额外的反爬令牌，因此两者都只作兜底。目前 `yt.chocolatemoo53.com` 是唯一稳定的 Invidious 实例，脚本里另有 4 个备用域名。
