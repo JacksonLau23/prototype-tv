@@ -951,7 +951,7 @@ https://jmp2.uk/plu-61780d4267bf4d00077ddd73.m3u8
 # ============ v1.20 平台源：YouTube（单独分类；音乐 / 体育 / 新闻）============
 # ytlive://<videoId> 为运行时解析标记，播放前取回实时 HLS 清单
 #EXTINF:-1 tvg-id="YouTube.90sHipHop" tvg-name="YouTube 90s 嘻哈电台" tvg-logo="https://prototype-tv.local/logo/yt-90s-hh.png" group-title="音乐",YouTube 90s 嘻哈电台
-ytlive://jHbB3v8wBVU
+ytlive://qst1GqiMBw0
 #EXTINF:-1 tvg-id="YouTube.Rap247" tvg-name="YouTube Gangsta Rap 电台" tvg-logo="https://prototype-tv.local/logo/yt-rap-247.png" group-title="音乐",YouTube Gangsta Rap 电台
 ytlive://0MOkLkTP-Jk
 #EXTINF:-1 tvg-id="YouTube.Chillhop" tvg-name="YouTube Chillhop 爵士嘻哈" tvg-logo="https://prototype-tv.local/logo/yt-chillhop.png" group-title="音乐",YouTube Chillhop 爵士嘻哈

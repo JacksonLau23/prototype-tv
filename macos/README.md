@@ -36,7 +36,7 @@ cd macos
 产物：
 
 - `build/Prototype TV.app`（universal，x86_64 + arm64，约 2.9 MB）
-- `build/Prototype-TV-macOS-1.33.zip`
+- `build/Prototype-TV-macOS-1.34.zip`
 
 脚本会先用 CoreGraphics 画出图标、生成 `AppIcon.icns`，再分别编译两个架构、`lipo` 合并，最后做 ad-hoc 签名。
 
@@ -90,7 +90,7 @@ macos/
 
 频道源来自公开网络，仅供个人学习与技术研究，请勿用于商业用途。所有内容版权归原 broadcaster 所有。
 
-## YouTube 直播源（v1.33）
+## YouTube 直播源（v1.33 起）
 
 频道表里 YouTube 频道写成 `ytlive://<videoId>`，因为 YouTube 的 HLS 地址带 expire 签名、绑定请求方 IP，硬编码几小时就会失效。播放时由 `YouTubeResolver` 现场换取可播地址：
 
@@ -100,3 +100,8 @@ macos/
 4. 全部失败则回落到下一条线路，并在播放器顶部提示原因
 
 > 2026-12 实测：新版 YouTube 网页已不再内联 `hlsManifestUrl`，`youtubei/v1/player` 需要额外的反爬令牌，因此两者都只作兜底。目前 `yt.chocolatemoo53.com` 是唯一稳定的 Invidious 实例，脚本里另有 4 个备用域名。
+
+## 更新记录
+
+- **1.34**（2026-12）：「90s 嘻哈电台」原视频已下播（Invidious 返回 500），换成 *Check the Rhyme 24/7 Hip-Hop Radio*（`qst1GqiMBw0`），11 个 YouTube 频道全部实测可解析可播。
+- **1.33**（2026-12）：新增 YouTube 直播源支持。
