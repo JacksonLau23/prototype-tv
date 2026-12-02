@@ -1,0 +1,205 @@
+import AVFoundation
+import Combine
+import SwiftUI
+
+/// 播放引擎：负责起播、备用线路自动切换、卡顿看门狗与码率显示。
+@MainActor
+final class PlayerEngine: ObservableObject {
+
+    let player = AVPlayer()
+
+    @Published private(set) var channel: Channel?
+    @Published private(set) var lineIndex = 0
+    @Published private(set) var lineCount = 0
+    @Published private(set) var currentURL = ""
+    @Published private(set) var notice = ""
+    @Published private(set) var isPlaying = false
+    @Published private(set) var isBuffering = false
+    @Published private(set) var speedText = ""
+    @Published private(set) var resolutionText = ""
+
+    @Published var volume: Double = 1.0 {
+        didSet {
+            player.volume = Float(volume)
+            if volume > 0 && isMuted { isMuted = false }
+        }
+    }
+    @Published var isMuted = false {
+        didSet { player.isMuted = isMuted }
+    }
+
+    private var statusSub: AnyCancellable?
+    private var keepUpSub: AnyCancellable?
+    private var ticker: Timer?
+    private var lastTime: Double = 0
+    private var stallTicks = 0
+    private var triedLines: Set<Int> = []
+    private var switching = false
+
+    init() {
+        player.automaticallyWaitsToMinimizeStalling = true
+        player.allowsExternalPlayback = true
+        player.volume = 1.0
+        ticker = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.tick() }
+        }
+        NotificationCenter.default.addObserver(
+            forName: AVPlayerItem.didPlayToEndTimeNotification,
+            object: nil, queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in self?.replay() }
+        }
+    }
+
+    // MARK: 起播
+
+    func play(_ channel: Channel) {
+        self.channel = channel
+        let lines = channel.playableURLs
+        lineCount = lines.count
+        triedLines = []
+        guard !lines.isEmpty else {
+            notice = "该频道暂无 macOS 可播放线路"
+            stop()
+            return
+        }
+        triedLines.insert(0)
+        load(line: 0)
+    }
+
+    func replay() {
+        player.seek(to: .zero)
+        player.play()
+    }
+
+    func stop() {
+        player.pause()
+        player.replaceCurrentItem(with: nil)
+        statusSub = nil
+        keepUpSub = nil
+        isPlaying = false
+        isBuffering = false
+        speedText = ""
+        resolutionText = ""
+        stallTicks = 0
+        lastTime = 0
+    }
+
+    func togglePlay() {
+        guard channel != nil else { return }
+        if player.timeControlStatus == .paused {
+            player.play()
+        } else {
+            player.pause()
+        }
+        isPlaying = player.timeControlStatus != .paused
+    }
+
+    /// 手动切到第 n 条线路
+    func selectLine(_ n: Int) {
+        guard let c = channel else { return }
+        let lines = c.playableURLs
+        guard lines.indices.contains(n) else { return }
+        triedLines = [n]
+        load(line: n)
+    }
+
+    // MARK: 内部
+
+    private func load(line n: Int) {
+        guard let c = channel else { return }
+        let lines = c.playableURLs
+        guard lines.indices.contains(n) else { return }
+        let urlString = lines[n]
+        guard let url = URL(string: urlString) else {
+            fallback(reason: "线路地址无效")
+            return
+        }
+
+        lineIndex = n
+        currentURL = urlString
+        switching = false
+        stallTicks = 0
+        lastTime = 0
+        notice = ""
+
+        let item = AVPlayerItem(url: url)
+        item.preferredForwardBufferDuration = 4
+        player.replaceCurrentItem(with: item)
+        player.play()
+        isPlaying = true
+
+        statusSub = item.publisher(for: \.status)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] status in
+                guard let self else { return }
+                if status == .failed {
+                    self.fallback(reason: "线路 \(n + 1) 无法播放")
+                } else if status == .readyToPlay {
+                    self.notice = ""
+                }
+            }
+
+        keepUpSub = item.publisher(for: \.isPlaybackLikelyToKeepUp)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] ok in
+                self?.isBuffering = !ok
+            }
+    }
+
+    /// 当前线路失败或卡死：自动尝试下一条未试过的线路
+    private func fallback(reason: String) {
+        guard let c = channel, !switching else { return }
+        let lines = c.playableURLs
+        switching = true
+
+        if let next = lines.indices.first(where: { !triedLines.contains($0) }), triedLines.count < 3 {
+            triedLines.insert(next)
+            notice = "\(reason)，切换到线路 \(next + 1)"
+            load(line: next)
+        } else {
+            notice = lines.count > 1 ? "所有线路均不可用" : reason
+            isPlaying = false
+            player.pause()
+        }
+        switching = false
+    }
+
+    private func tick() {
+        guard channel != nil else { return }
+
+        if let log = player.currentItem?.accessLog(), let e = log.events.last {
+            let bps = e.observedBitrate
+            if bps > 0 {
+                speedText = bps >= 1_000_000
+                    ? String(format: "%.1f Mbps", bps / 1_000_000)
+                    : String(format: "%.0f Kbps", bps / 1_000)
+            } else {
+                speedText = ""
+            }
+        }
+
+        if let size = player.currentItem?.presentationSize, size.width > 0 {
+            resolutionText = "\(Int(size.width))×\(Int(size.height))"
+        }
+
+        isPlaying = player.timeControlStatus != .paused
+
+        // 卡顿看门狗：播放中但进度连续 12 秒不前进，换线路
+        guard player.timeControlStatus != .paused else {
+            stallTicks = 0
+            return
+        }
+        let t = player.currentTime().seconds
+        if t.isFinite && t > 0 && abs(t - lastTime) > 0.2 {
+            lastTime = t
+            stallTicks = 0
+        } else if isPlaying {
+            stallTicks += 1
+            if stallTicks >= 12 {
+                stallTicks = 0
+                fallback(reason: "线路缓冲超时")
+            }
+        }
+    }
+}

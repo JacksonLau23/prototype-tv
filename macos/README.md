@@ -1,0 +1,89 @@
+# Prototype TV for macOS
+
+Prototype TV 的 macOS 原生版本：用 SwiftUI + AVFoundation 重写的桌面 IPTV 播放器，与 Android 版共用同一份频道表（`Resources/bjunicom.m3u`）和同一套分类 / 排序规则。
+
+## 功能
+
+- **频道表**：内置 395 个频道、511 条线路，同名频道自动合并成一条，多条线路互为备份
+- **分类浏览**：全部 / 收藏 / 最近观看 / 央视 / 卫视 / 地方台 / 港澳台 / 体育 / 海外 / 其他，侧栏实时显示数量
+- **搜索**：按台名、分组、地区即时过滤
+- **播放**：AVFoundation 硬解 HLS，1080P 起播；失败自动切到下一条线路，卡顿超过 12 秒自动换源
+- **线路切换**：播放器底部菜单可手动切线路，信息栏显示当前线路数与分辨率、实时码率
+- **收藏 / 最近观看**：本地持久化，按稳定台名记录，换源后仍能找回
+- **导入自定义频道表**：侧栏底部「导入 M3U 频道表」，支持任意 m3u / m3u8
+- **沉浸播放**：双击画面或点右上角按钮进入全屏，控制条自动隐藏
+
+## 快捷键
+
+| 操作 | 快捷键 |
+| --- | --- |
+| 播放 / 暂停 | `空格` |
+| 重新连接当前频道 | `⌘R` |
+| 静音 | `⌘M` |
+| 重新载入内置频道表 | `⇧⌘R` |
+| 全屏 | 双击画面 |
+
+## 构建
+
+需要 macOS 13+ 与 Command Line Tools（`xcode-select --install`），不需要 Xcode。
+
+```bash
+cd macos
+./build.sh
+```
+
+产物：
+
+- `build/Prototype TV.app`（universal，x86_64 + arm64，约 2.9 MB）
+- `build/Prototype-TV-macOS-1.32.zip`
+
+脚本会先用 CoreGraphics 画出图标、生成 `AppIcon.icns`，再分别编译两个架构、`lipo` 合并，最后做 ad-hoc 签名。
+
+单独跑一次编译自检：
+
+```bash
+swiftc -O -parse-as-library -swift-version 5 -target arm64-apple-macos13.0 Sources/*.swift -o /tmp/ptv
+```
+
+## 安装
+
+把 `Prototype TV.app` 拖进「应用程序」即可。因为只做了 ad-hoc 签名、没有 Apple 开发者证书，从网络下载的压缩包会被 Gatekeeper 拦一次：
+
+```bash
+xattr -dr com.apple.quarantine "/Applications/Prototype TV.app"
+```
+
+或者右键点击 App → 打开 → 再点「打开」。
+
+## 与 Android 版的差异
+
+| | Android TV | macOS |
+| --- | --- | --- |
+| 播放内核 | Media3 / ExoPlayer 1.4.1 | AVFoundation |
+| 频道表 | 同一份 `bjunicom.m3u` | 同一份 `bjunicom.m3u` |
+| YouTube 源 | 内置解析器（`ytlive://`） | 跳过（表里 11 条 YouTube 频道不出现在列表） |
+| RTSP 源 | 已在 v1.32 全部移除（MPEG-TS over RTP 不受支持） | 同样不支持 |
+| 分组浏览 | 顶部 chip + 国别分区 | 侧栏智能分类 |
+| EPG 节目单 | 支持（XMLTV） | 暂未实现 |
+| 字幕 / 音量平衡 | 支持 | 暂未实现 |
+
+## 目录结构
+
+```
+macos/
+├── Sources/
+│   ├── App.swift            # @main 入口与菜单
+│   ├── Core.swift           # 频道模型、Catalog 分类规则、M3U 解析
+│   ├── ChannelStore.swift   # 频道表加载、收藏、最近观看
+│   ├── PlayerEngine.swift   # AVPlayer 封装、备用线路与卡顿看门狗
+│   ├── Theme.swift          # 配色与通用控件
+│   └── UI.swift             # 三栏界面、播放页
+├── Resources/bjunicom.m3u   # 与 Android 版同步的频道表
+├── tools/gen_icon.swift     # CoreGraphics 图标生成
+├── Info.plist
+└── build.sh
+```
+
+## 免责声明
+
+频道源来自公开网络，仅供个人学习与技术研究，请勿用于商业用途。所有内容版权归原 broadcaster 所有。
