@@ -882,42 +882,31 @@ http://31.148.5.241/kanal_4/index.m3u8
 http://onair.cdn.tvchosun.com/origin1/_definst_/tvchosun_s1/playlist.m3u8
 #EXTINF:-1 tvg-name="Domashniy" group-title="俄罗斯" tvg-logo="https://i.imgur.com/WaLwOyt.jpeg",Domashniy
 http://31.148.5.241/kanal_14/index.m3u8
-# ============ v1.35 补充：香港频道（RTHK / HOY / Bloomberg，2026-12 实测）============
-#EXTINF:-1 tvg-id="RTHK31.hk" tvg-name="港台电视31" tvg-logo="https://live.fanmingming.com/tv/%E6%B8%AF%E5%8F%B0%E9%9B%BB%E8%A6%9631.png" group-title="香港",港台电视31
-https://rthktv31-live.akamaized.net/hls/live/2036818/RTHKTV31/master.m3u8
-#EXTINF:-1 tvg-id="RTHK32.hk" tvg-name="港台电视32" tvg-logo="https://live.fanmingming.com/tv/%E6%B8%AF%E5%8F%B0%E9%9B%BB%E8%A6%9632.png" group-title="香港",港台电视32
-https://rthktv32-live.akamaized.net/hls/live/2036819/RTHKTV32/master.m3u8
-#EXTINF:-1 tvg-id="RTHK33.hk" tvg-name="港台电视33" tvg-logo="https://live.fanmingming.com/tv/%E6%B8%AF%E5%8F%B0%E9%9B%BB%E8%A6%9633.png" group-title="香港",港台电视33
-https://rthktv33-live.akamaized.net/hls/live/2101641/RTHKTV33/master.m3u8
-#EXTINF:-1 tvg-id="RTHK34.hk" tvg-name="港台电视34" tvg-logo="https://live.fanmingming.com/tv/%E6%B8%AF%E5%8F%B0%E9%9B%BB%E8%A6%9634.png" group-title="香港",港台电视34
-https://rthktv34-live.akamaized.net/hls/live/2101642/RTHKTV34/master.m3u8
-#EXTINF:-1 tvg-id="RTHK35.hk" tvg-name="港台电视35" tvg-logo="https://live.fanmingming.com/tv/%E6%B8%AF%E5%8F%B0%E9%9B%BB%E8%A6%9635.png" group-title="香港",港台电视35
-https://rthktv35-live.akamaized.net/hls/live/2101643/RTHKTV35/master.m3u8
-#EXTINF:-1 tvg-id="RTHK36.hk" tvg-name="港台电视36" tvg-logo="https://live.fanmingming.com/tv/%E6%B8%AF%E5%8F%B0%E9%9B%BB%E8%A6%9636.png" group-title="香港",港台电视36
-https://rthktv36-live.akamaized.net/hls/live/2112176/RTHKTV36/master.m3u8
-#EXTINF:-1 tvg-id="HOYTV.hk" tvg-name="HOY TV 77" tvg-logo="https://live.fanmingming.com/tv/HOYTV.png" group-title="香港",HOY TV 77
-https://hoytv-live-stream.hoy.tv/ch77/index.m3u8
-#EXTINF:-1 tvg-id="HOYInfo.hk" tvg-name="HOY 资讯台" tvg-logo="https://live.fanmingming.com/tv/HOY%E8%B3%87%E8%A8%8A%E5%8F%B0.png" group-title="香港",HOY 资讯台
-https://hoytv-live-stream.hoy.tv/ch78/index.m3u8
-#EXTINF:-1 tvg-id="HOYIBC.hk" tvg-name="HOY 国际财经" tvg-logo="https://live.fanmingming.com/tv/HKIBC.png" group-title="香港",HOY 国际财经
-https://hoytv-live-stream.hoy.tv/ch76/index-fhd.m3u8
-#EXTINF:-1 tvg-id="BBCTVAsia.hk" tvg-name="彭博电视亚洲" tvg-logo="https://live.fanmingming.com/tv/BloombergTV.png" group-title="香港",彭博电视亚洲
-https://bloomberg.com/media-manifest/streams/asia.m3u8
-#EXTINF:-1 tvg-id="KIX.hk" tvg-name="KIX 亚洲" tvg-logo="https://live.fanmingming.com/tv/KIX.png" group-title="香港",KIX 亚洲
-https://freem3u.xyz/api/live/play.m3u8?vid=9901
-# ============ v1.35 补充：香港频道（RTHK / HOY / Bloomberg，2026-12 实测）============
-#EXTINF:-1 tvg-id="RTHK31.hk" tvg-name="港台电视31" tvg-logo="https://live.fanmingming.com/tv/%E6%B8%AF%E5%8F%B0%E9%9B%BB%E8%A6%9631.png" group-title="香港",港台电视31
-https://rthktv31-live.akamaized.net/hls/live/2036818/RTHKTV31/master.m3u8
-#EXTINF:-1 tvg-id="RTHK32.hk" tvg-name="港台电视32" tvg-logo="https://live.fanmingming.com/tv/%E6%B8%AF%E5%8F%B0%E9%9B%BB%E8%A6%9632.png" group-title="香港",港台电视32
-https://rthktv32-live.akamaized.net/hls/live/2036819/RTHKTV32/master.m3u8
-#EXTINF:-1 tvg-id="RTHK33.hk" tvg-name="港台电视33" tvg-logo="https://live.fanmingming.com/tv/%E6%B8%AF%E5%8F%B0%E9%9B%BB%E8%A6%9633.png" group-title="香港",港台电视33
-https://rthktv33-live.akamaized.net/hls/live/2101641/RTHKTV33/master.m3u8
-#EXTINF:-1 tvg-id="RTHK34.hk" tvg-name="港台电视34" tvg-logo="https://live.fanmingming.com/tv/%E6%B8%AF%E5%8F%B0%E9%9B%BB%E8%A6%9634.png" group-title="香港",港台电视34
-https://rthktv34-live.akamaized.net/hls/live/2101642/RTHKTV34/master.m3u8
-#EXTINF:-1 tvg-id="RTHK35.hk" tvg-name="港台电视35" tvg-logo="https://live.fanmingming.com/tv/%E6%B8%AF%E5%8F%B0%E9%9B%BB%E8%A6%9635.png" group-title="香港",港台电视35
-https://rthktv35-live.akamaized.net/hls/live/2101643/RTHKTV35/master.m3u8
-#EXTINF:-1 tvg-id="RTHK36.hk" tvg-name="港台电视36" tvg-logo="https://live.fanmingming.com/tv/%E6%B8%AF%E5%8F%B0%E9%9B%BB%E8%A6%9636.png" group-title="香港",港台电视36
-https://rthktv36-live.akamaized.net/hls/live/2112176/RTHKTV36/master.m3u8
+# ============ v1.37 香港频道：TVB 系列 + HOY / Bloomberg / KIX（2026-12 实测）============
+#EXTINF:-1 tvg-id="TVBJade.hk" tvg-name="TVB 翡翠台" tvg-logo="https://live.fanmingming.com/tv/%E7%BF%A1%E7%BF%A0%E5%8F%B0.png" group-title="香港",TVB 翡翠台
+http://php.jdshipin.com/TVOD/iptv.php?id=fct2
+#EXTINF:-1 tvg-id="TVBJade.hk" tvg-name="TVB 翡翠台(备)" tvg-logo="https://live.fanmingming.com/tv/%E7%BF%A1%E7%BF%A0%E5%8F%B0.png" group-title="香港",TVB 翡翠台(备)
+http://php.jdshipin.com/TVOD/iptv.php?id=fct3
+#EXTINF:-1 tvg-id="TVBJade4K.hk" tvg-name="TVB 翡翠台 4K" tvg-logo="https://live.fanmingming.com/tv/%E7%BF%A1%E7%BF%A0%E5%8F%B0.png" group-title="香港",TVB 翡翠台 4K
+http://php.jdshipin.com/TVOD/iptv.php?id=fct4
+#EXTINF:-1 tvg-id="TVBPlus.hk" tvg-name="TVB Plus (J2)" tvg-logo="https://live.fanmingming.com/tv/TVB%20Plus.png" group-title="香港",TVB Plus (J2)
+http://php.jdshipin.com/TVOD/iptv.php?id=j2
+#EXTINF:-1 tvg-id="TVBPlus.hk" tvg-name="TVB Plus(备)" tvg-logo="https://live.fanmingming.com/tv/TVB%20Plus.png" group-title="香港",TVB Plus(备)
+http://php.jdshipin.com/TVOD/iptv.php?id=tvbp
+#EXTINF:-1 tvg-id="TVBPearl.hk" tvg-name="TVB 明珠台" tvg-logo="https://live.fanmingming.com/tv/%E6%98%8E%E7%8F%A0%E5%8F%B0.png" group-title="香港",TVB 明珠台
+http://php.jdshipin.com/TVOD/iptv.php?id=mzt
+#EXTINF:-1 tvg-id="TVBPearl.hk" tvg-name="TVB 明珠台(备)" tvg-logo="https://live.fanmingming.com/tv/%E6%98%8E%E7%8F%A0%E5%8F%B0.png" group-title="香港",TVB 明珠台(备)
+http://php.jdshipin.com/TVOD/iptv.php?id=mzt2
+#EXTINF:-1 tvg-id="TVBNews.hk" tvg-name="TVB 无线新闻" tvg-logo="https://live.fanmingming.com/tv/TVB%20News.png" group-title="香港",TVB 无线新闻
+http://r.jdshipin.com/CkuBd
+#EXTINF:-1 tvg-id="TVBJ1.hk" tvg-name="TVB J1 翡翠北美" group-title="香港",TVB J1 翡翠北美
+http://php.jdshipin.com/TVOD/iptv.php?id=j1
+#EXTINF:-1 tvg-id="TVBJ1.hk" tvg-name="TVB J1(备)" group-title="香港",TVB J1(备)
+http://php.jdshipin.com/TVOD/iptv.php?id=tvbj1
+#EXTINF:-1 tvg-id="TVBJadeHK.hk" tvg-name="TVB 华丽翡翠台" group-title="香港",TVB 华丽翡翠台
+http://php.jdshipin.com/TVOD/iptv.php?id=huali2
+#EXTINF:-1 tvg-id="TVBEntertainment.hk" tvg-name="TVB 娱乐新闻台" group-title="香港",TVB 娱乐新闻台
+http://php.jdshipin.com/TVOD/iptv.php?id=tvbylxw
 #EXTINF:-1 tvg-id="HOYTV.hk" tvg-name="HOY TV 77" tvg-logo="https://live.fanmingming.com/tv/HOYTV.png" group-title="香港",HOY TV 77
 https://hoytv-live-stream.hoy.tv/ch77/index.m3u8
 #EXTINF:-1 tvg-id="HOYInfo.hk" tvg-name="HOY 资讯台" tvg-logo="https://live.fanmingming.com/tv/HOY%E8%B3%87%E8%A8%8A%E5%8F%B0.png" group-title="香港",HOY 资讯台
