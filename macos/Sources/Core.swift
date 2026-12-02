@@ -312,6 +312,104 @@ enum Catalog {
         return "其他"
     }
 
+    // MARK: - 内容分类（与 Android MainActivity 保持一致）
+
+    /// 音乐频道：音乐 / MTV / 嘻哈 / 说唱 / 古典 / 演唱会
+    static func isMusic(name: String, group: String) -> Bool {
+        let text = name + " " + group
+        let up = text.uppercased()
+        let u = up.replacingOccurrences(of: " ", with: "")
+        if u.contains("CCTV15") || u.contains("CCTV-15") { return true }
+        let cn = ["音乐", "音樂", "演唱会", "演唱會", "点歌", "點歌", "古典", "KTV", "金曲",
+                  "音乐节", "嘻哈", "说唱", "說唱", "饶舌", "饒舌"]
+        if cn.contains(where: text.contains) { return true }
+        let en = ["MTV", "CHANNELV", "VH1", "MUSIC", "HIPHOP", "HIP-HOP", "RAP", "VEVO",
+                  "REVOLT", "TRACEURBAN", "R&B", "DELUXE"]
+        if en.contains(where: u.contains) { return true }
+        // BET 按单词边界匹配，否则 "YouTube TalkSPORT" 里的 YOUTUBE+T 会误命中
+        return up.isMatching("(^|[^A-Z])BET($|[^A-Z])")
+    }
+
+    static func isMusic(_ c: Channel) -> Bool { isMusic(name: c.name, group: c.group) }
+
+    /// 影视 / 剧场 / 动画 / 综艺 / 纪录，以及其余非音乐的内容频道
+    static func isMovie(name: String, group: String) -> Bool {
+        let text = name + " " + group
+        let words = ["电影", "電影", "剧场", "劇場", "电视剧", "电视劇", "动画", "动漫", "漫畫",
+                     "影视", "影視", "影剧", "院线", "大片", "纪录", "紀錄", "综艺", "綜藝",
+                     "点播", "點播", "轮播", "輪播", "节目库", "節目庫", "影院", "頻道剧场"]
+        return words.contains(where: text.contains)
+    }
+
+    static func isMovie(_ c: Channel) -> Bool {
+        isMovie(name: c.name, group: c.group)
+    }
+
+    // MARK: - 海外国家 / 地区分类
+
+    static let overseasChips = ["美国", "日本", "英国", "德国", "韩国", "法国", "俄罗斯", "国际"]
+
+    private static let domesticGroups: Set<String> = [
+        "央视", "卫视", "地方台", "香港", "台湾", "澳门", "港澳台", "联通IPTV", "影视", "北京"
+    ]
+
+    /// 台名里能直接判定国家的关键词，数组顺序即优先级
+    private static let overseasKW: [(String, String)] = [
+        ("BBC|SKY NEWS|CHANNEL 4|S4C|ITV", "英国"),
+        ("CNN|FOX|ABC|CBS|NBC|PBS|BLOOMBERG|CNBC|ESPN|NBA|NFL|NHL|MLB|AMC|DISNEY|"
+            + "NICKELODEON|PARAMOUNT|SHOWTIME|STARZ|SYFY|ION|TENNIS|GOLF|BET|MTV|VH1|"
+            + "VEVO|REVOLT|HIPHOP|HIP-HOP|RAP|BIG TEN|SEC NETWORK|FOOD NETWORK|"
+            + "TASTEMADE|WORLD POKER", "美国"),
+        ("NHK|JAPAN", "日本"),
+        ("ARIRANG|KOREA|KBS|MBC|SBS", "韩国"),
+        ("DW|DEUTSCH|GERMANY|ARD|ZDF|RTL|BIBEL|3SAT|ARTE", "德国"),
+        ("FRANCE|TV5|13EME|ALPE", "法国"),
+        ("RUSSIA|RUSSIAN|MATCH!|MATCH4", "俄罗斯")
+    ]
+
+    static func isOverseasChip(_ chip: String) -> Bool { overseasChips.contains(chip) }
+
+    /// 返回频道归属的海外国别；国内频道返回 nil。平台源（YouTube）单独成类。
+    static func overseasChip(name: String, group: String, region: String) -> String? {
+        let g = group.trimmingCharacters(in: .whitespaces)
+        if domesticGroups.contains(g) { return nil }
+        for c in overseasChips where c != "国际" && c == g { return c }
+        for c in overseasChips where c != "国际" && c == region { return c }
+        let up = name.uppercased()
+        for (pattern, chip) in overseasKW where up.isMatching(pattern) { return chip }
+        // 体育 / 音乐是混合分组，纯中文台名按国内台处理
+        if (g == "体育" || g == "音乐") && name.hasChinese && !name.isMatching("[A-Za-z]{2,}") {
+            return nil
+        }
+        // 已判定为国内地区的频道：只有明确的海外新闻台才进「国际」，
+        // 否则 CCTV-5+ 这类台名会被兜底成海外频道
+        if ["中国大陆", "香港", "台湾", "澳门", "港澳台"].contains(region) {
+            if g == "海外新闻"
+                && name.isMatching("半岛|欧洲新闻|法广|德国之声|今日俄罗斯|NHK|CNN|BBC|Alarm|France|DW|RT") {
+                return "国际"
+            }
+            if category(group: g, name: name) != catOther { return nil }
+            if name.hasChinese { return nil }
+        }
+        return "国际"
+    }
+
+    static func overseasChip(_ c: Channel) -> String? {
+        overseasChip(name: c.name, group: c.group, region: c.region)
+    }
+
+    /// 海外国别 / 平台分类内部的二次分区
+    static func overseasTag(_ c: Channel) -> String {
+        if isMusic(c) { return "音乐" }
+        let cat = category(group: c.group, name: c.name)
+        if cat == catSport || c.group.lowercased().contains("sport") { return "体育" }
+        let n = c.name.uppercased()
+        if c.group == "海外新闻" || n.isMatching("NEWS|CNN|BBC|AL JAZEERA|EURONEWS|BLOOMBERG|CNBC|SKY|FRANCE 24|TRT|ARIRANG|NHK WORLD|DW ENGLISH") {
+            return "新闻"
+        }
+        return "综合"
+    }
+
     /// 稳定的字符串散列（避免 Swift Hasher 每次启动随机化导致排序抖动）
     static func stableHash(_ s: String) -> Int {
         var h: UInt32 = 2166136261

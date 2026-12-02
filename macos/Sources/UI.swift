@@ -127,27 +127,63 @@ struct SidebarView: View {
     @Binding var category: SidebarCategory
     @Binding var showSidebar: Bool
 
-    private let groups: [[SidebarCategory]] = [
-        [.all, .favorites, .recent],
-        [.cctv, .sat, .local, .hmt, .sport],
-        [.overseas, .other]
-    ]
+    @State private var dropTarget: SidebarCategory?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
+            HStack(spacing: 4) {
+                Text("分类 · 可拖动排序")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(Theme.dim)
+                Spacer()
+                Button {
+                    store.resetCategoryOrder()
+                } label: {
+                    Image(systemName: "arrow.counterclockwise")
+                        .font(.system(size: 11))
+                        .foregroundStyle(Theme.dim)
+                }
+                .buttonStyle(.plain)
+                .help("恢复默认分类顺序")
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 6)
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
-                        VStack(alignment: .leading, spacing: 2) {
-                            ForEach(group) { item in
-                                row(item)
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(store.visibleCategories) { item in
+                        row(item)
+                            .overlay(alignment: .top) {
+                                if dropTarget == item {
+                                    Rectangle()
+                                        .fill(Theme.accent)
+                                        .frame(height: 2)
+                                        .padding(.horizontal, 12)
+                                }
                             }
-                        }
+                            .onDrag { NSItemProvider(object: item.rawValue as NSString) }
+                            .onDrop(of: [.text], isTargeted: Binding(
+                                get: { dropTarget == item },
+                                set: { if $0 { dropTarget = item } else if dropTarget == item { dropTarget = nil } }
+                            )) { providers in
+                                guard let p = providers.first else { return false }
+                                p.loadObject(ofClass: NSString.self) { value, _ in
+                                    guard let key = value as? String,
+                                          let from = SidebarCategory(rawValue: key) else { return }
+                                    DispatchQueue.main.async {
+                                        guard let source = store.visibleCategories.firstIndex(of: from),
+                                              let dest = store.visibleCategories.firstIndex(of: item)
+                                        else { return }
+                                        store.moveCategory(from: source, to: dest)
+                                        dropTarget = nil
+                                    }
+                                }
+                                return true
+                            }
                     }
                 }
                 .padding(.horizontal, 10)
-                .padding(.top, 6)
+                .padding(.top, 2)
                 .padding(.bottom, 16)
             }
             Spacer(minLength: 0)

@@ -1,9 +1,34 @@
 import Foundation
 
-enum SidebarCategory: Hashable, Identifiable {
-    case all, favorites, recent, cctv, sat, local, hmt, sport, overseas, other
+/// 侧栏分类：与 Android 版 chips 一一对应，顺序可自定义持久化。
+enum SidebarCategory: String, Hashable, Identifiable, CaseIterable {
+    case all, favorites, recent
+    case cctv, sat, local, hongkong, taiwan, macao
+    case sport, music, movie, youtube
+    case us, jp, uk, de, kr, fr, ru, intl
+    case other
 
-    var id: Self { self }
+    var id: String { rawValue }
+
+    /// 默认顺序（「全部」固定首位，与 Android BASE_CHIPS 对齐）
+    static let baseOrder: [SidebarCategory] = [
+        .all, .favorites, .recent,
+        .cctv, .sat, .local, .hongkong, .taiwan, .macao,
+        .sport, .music, .movie, .youtube,
+        .us, .jp, .uk, .de, .kr, .fr, .ru, .intl,
+        .other
+    ]
+
+    /// 分组标题（自适应排序后各自归位，不按此分组重排）
+    var section: String {
+        switch self {
+        case .all, .favorites, .recent: return "常用"
+        case .cctv, .sat, .local, .hongkong, .taiwan, .macao: return "国家 / 地区"
+        case .sport, .music, .movie, .youtube: return "内容分类"
+        case .us, .jp, .uk, .de, .kr, .fr, .ru, .intl: return "海外频道"
+        case .other: return "其他"
+        }
+    }
 
     var title: String {
         switch self {
@@ -13,9 +38,21 @@ enum SidebarCategory: Hashable, Identifiable {
         case .cctv: return "央视"
         case .sat: return "卫视"
         case .local: return "地方台"
-        case .hmt: return "港澳台"
+        case .hongkong: return "香港"
+        case .taiwan: return "台湾"
+        case .macao: return "澳门"
         case .sport: return "体育"
-        case .overseas: return "海外"
+        case .music: return "音乐"
+        case .movie: return "影视"
+        case .youtube: return "YouTube"
+        case .us: return "美国"
+        case .jp: return "日本"
+        case .uk: return "英国"
+        case .de: return "德国"
+        case .kr: return "韩国"
+        case .fr: return "法国"
+        case .ru: return "俄罗斯"
+        case .intl: return "国际"
         case .other: return "其他频道"
         }
     }
@@ -28,10 +65,38 @@ enum SidebarCategory: Hashable, Identifiable {
         case .cctv: return "tv"
         case .sat: return "antenna.radiowaves.left.and.right"
         case .local: return "building.2"
-        case .hmt: return "globe.asia.australia"
+        case .hongkong, .taiwan, .macao, .us, .jp, .uk, .de, .kr, .fr, .ru, .intl:
+            return "globe"
         case .sport: return "sportscourt"
-        case .overseas: return "airplane"
-        case .other: return "music.note.tv"
+        case .music: return "music.note"
+        case .movie: return "film"
+        case .youtube: return "play.rectangle.fill"
+        case .other: return "square.stack.3d.up"
+        }
+    }
+
+    /// 海外国别 chip 对应的国家名
+    var overseasName: String? {
+        switch self {
+        case .us: return "美国"
+        case .jp: return "日本"
+        case .uk: return "英国"
+        case .de: return "德国"
+        case .kr: return "韩国"
+        case .fr: return "法国"
+        case .ru: return "俄罗斯"
+        case .intl: return "国际"
+        default: return nil
+        }
+    }
+
+    /// 收藏 / 最近为空时不显示（与 Android orderedChips 一致）
+    @MainActor func isVisible(store: ChannelStore) -> Bool {
+        switch self {
+        case .favorites: return !store.favorites.isEmpty
+        case .recent: return !store.recentIDs.isEmpty
+        case .youtube: return store.all.contains { $0.platform == "YouTube" && $0.playable }
+        default: return true
         }
     }
 }
@@ -49,13 +114,55 @@ final class ChannelStore: ObservableObject {
     @Published var recentIDs: [String] = [] {
         didSet { UserDefaults.standard.set(recentIDs, forKey: "tv.recent") }
     }
+    /// 用户自定义分类顺序；「全部」始终固定在首位
+    @Published var categoryOrder: [SidebarCategory] = SidebarCategory.baseOrder {
+        didSet {
+            UserDefaults.standard.set(categoryOrder.map(\.rawValue), forKey: "tv.categoryOrder")
+        }
+    }
 
     private var index: [String: Channel] = [:]
 
     init() {
-        favorites = Set(UserDefaults.standard.stringArray(forKey: "tv.favorites") ?? [])
-        recentIDs = UserDefaults.standard.stringArray(forKey: "tv.recent") ?? []
+        let defaults = UserDefaults.standard
+        favorites = Set(defaults.stringArray(forKey: "tv.favorites") ?? [])
+        recentIDs = defaults.stringArray(forKey: "tv.recent") ?? []
+        if let saved = defaults.stringArray(forKey: "tv.categoryOrder"), !saved.isEmpty {
+            var order = saved.compactMap(SidebarCategory.init(rawValue:)).filter { $0 != .all }
+            for c in SidebarCategory.baseOrder where c != .all && !order.contains(c) {
+                order.append(c)
+            }
+            categoryOrder = [.all] + order
+        }
         loadBuiltin()
+    }
+
+    // MARK: 分类顺序
+
+    var visibleCategories: [SidebarCategory] {
+        categoryOrder.filter { $0.isVisible(store: self) }
+    }
+
+    func moveCategory(from source: Int, to destination: Int) {
+        let visible = visibleCategories
+        guard visible.indices.contains(source), visible.indices.contains(destination) else { return }
+        let moved = visible[source]
+        guard moved != .all else { return }  // 「全部」固定首位
+        var order = categoryOrder
+        order.removeAll { $0 == moved }
+        // 插到目标分类在原顺序中的位置，保证未显示项不丢失
+        let anchor = visible[destination]
+        if let idx = order.firstIndex(of: anchor) {
+            let insertAfter = anchor == .all || source < destination
+            order.insert(moved, at: insertAfter ? idx + 1 : idx)
+        } else {
+            order.append(moved)
+        }
+        categoryOrder = order
+    }
+
+    func resetCategoryOrder() {
+        categoryOrder = SidebarCategory.baseOrder
     }
 
     // MARK: 加载
@@ -120,19 +227,38 @@ final class ChannelStore: ObservableObject {
             return all.filter { $0.playable && Catalog.category(group: $0.group, name: $0.name) == Catalog.catSAT }
         case .local:
             return all.filter { $0.playable && Catalog.category(group: $0.group, name: $0.name) == Catalog.catLocal }
-        case .hmt:
-            return all.filter { $0.playable && Catalog.category(group: $0.group, name: $0.name) == Catalog.catHMT }
+        case .hongkong, .taiwan, .macao:
+            let region = category == .hongkong ? "香港" : category == .taiwan ? "台湾" : "澳门"
+            return all.filter { $0.playable && $0.region == region }
         case .sport:
-            return all.filter { $0.playable && Catalog.category(group: $0.group, name: $0.name) == Catalog.catSport }
-        case .overseas:
             return all.filter {
-                $0.playable && $0.region != "中国大陆" && !["香港", "台湾", "澳门", "港澳台"].contains($0.region)
+                $0.playable && (Catalog.category(group: $0.group, name: $0.name) == Catalog.catSport
+                    || $0.name.replacingOccurrences(of: " ", with: "").uppercased().hasPrefix("CCTV-5"))
+            }
+        case .music:
+            return all.filter { $0.playable && Catalog.isMusic($0) }
+        case .movie:
+            return all.filter { $0.playable && Catalog.isMovie($0) }
+        case .youtube:
+            return all.filter { $0.playable && $0.platform == "YouTube" }
+        case .us, .jp, .uk, .de, .kr, .fr, .ru, .intl:
+            guard let country = category.overseasName else { return [] }
+            return all.filter {
+                $0.playable && $0.platform.isEmpty && Catalog.overseasChip($0) == country
             }
         case .other:
-            return all.filter {
-                $0.playable && Catalog.category(group: $0.group, name: $0.name) == Catalog.catOther
-            }
+            let assigned = assignedChannelIDs
+            return all.filter { $0.playable && !assigned.contains($0.id) }
         }
+    }
+
+    /// 已被任一其他分类收纳的频道 id，用于「其他频道」兜底去重
+    private var assignedChannelIDs: Set<String> {
+        var ids = Set<String>()
+        for c in SidebarCategory.baseOrder where c != .all && c != .other {
+            for channel in channels(in: c) { ids.insert(channel.id) }
+        }
+        return ids
     }
 
     func count(in category: SidebarCategory) -> Int { channels(in: category).count }
