@@ -17,5 +17,8 @@ fi
 export ANDROID_HOME="$HOME/android-sdk"
 export ANDROID_SDK_ROOT="$ANDROID_HOME"
 
+KEYSTORE="${PROTOTYPE_TV_KEYSTORE:-$HOME/android-tools/prototype-tv-release.jks}"
+[ -f "$KEYSTORE" ] || { echo "找不到发布签名密钥: $KEYSTORE"; exit 1; }
+
 "$HOME/android-tools/gradle-8.7/bin/gradle" --no-daemon \
   -Dorg.gradle.java.home="$JAVA_HOME" clean assembleRelease

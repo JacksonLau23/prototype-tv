@@ -2,9 +2,26 @@ plugins {
     id 'com.android.application'
 }
 
+// Fixed release signing identity. The keystore is kept outside the repository so
+// that rebuilding on this machine always produces an APK that can upgrade in place.
+def releaseKeystore = file(
+    System.getenv('PROTOTYPE_TV_KEYSTORE') ?: "${System.getProperty('user.home')}/android-tools/prototype-tv-release.jks")
+def releaseStorePassword = System.getenv('PROTOTYPE_TV_STORE_PASSWORD') ?: findProperty('prototypeTvStorePassword') ?: 'android'
+def releaseKeyAlias = System.getenv('PROTOTYPE_TV_KEY_ALIAS') ?: findProperty('prototypeTvKeyAlias') ?: 'androiddebugkey'
+def releaseKeyPassword = System.getenv('PROTOTYPE_TV_KEY_PASSWORD') ?: findProperty('prototypeTvKeyPassword') ?: 'android'
+
 android {
     namespace 'com.lau.iptv'
     compileSdk 34
+
+    signingConfigs {
+        release {
+            storeFile releaseKeystore
+            storePassword releaseStorePassword
+            keyAlias releaseKeyAlias
+            keyPassword releaseKeyPassword
+        }
+    }
 
     defaultConfig {
         applicationId "com.lau.iptv"
@@ -17,7 +34,7 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.release
         }
     }
 
