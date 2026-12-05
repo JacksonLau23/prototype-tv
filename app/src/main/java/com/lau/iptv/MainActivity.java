@@ -150,7 +150,8 @@ public class MainActivity extends AppCompatActivity {
     /** v1.27：收藏 / 最近观看 / 画面比例 / 音频同步（毫秒）/ 统计浮层 */
     private static final String KEY_FAVORITES = "favorites_v1";
     private static final String KEY_RECENT = "recent_v1";
-    private static final String KEY_RESIZE_MODE = "resize_mode";
+    /** v1.46：换新键，默认改为「自动 16:9」（旧键里的 0 表示适应屏幕，语义已变） */
+    private static final String KEY_RESIZE_MODE = "resize_mode_v2";
     private static final String KEY_AV_SYNC_MS = "av_sync_ms";
     private static final String KEY_SHOW_STATS = "show_stats";
     /** v1.27 EPG：XMLTV 源（gzip），缓存当天节目 */
@@ -467,9 +468,8 @@ public class MainActivity extends AppCompatActivity {
         channelOsdMeta = findViewById(R.id.channel_osd_meta);
         statsView = findViewById(R.id.stats_view);
         showStats = prefs.getBoolean(KEY_SHOW_STATS, false);
-        // v1.27：恢复画面比例与音频同步设置
-        int rm = prefs.getInt(KEY_RESIZE_MODE, 0);
-        if (rm >= 0 && rm <= 5) playerView.setResizeMode(rm);
+        // v1.27：恢复画面比例与音频同步设置（v1.46 起默认「自动 16:9」）
+        applyResizeMode(prefs.getInt(KEY_RESIZE_MODE, 0));
         applyAvSync();
 
         // v1.21 实时简中字幕：旁路服务推 SSE，客户端按播放时钟排队显示
@@ -627,6 +627,27 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onIsPlayingChanged(boolean isPlaying) {
                 if (isPlaying) {
+                    main.removeCallbacks(hideStatus);
+                    main.postDelayed(hideStatus, 2600);
+                }
+            }
+
+            /**
+             * v1.46：片源宽高比变化时（新频道/新线路）更新自动铺满判定。
+             * 国内大量 SD 央视/地方台是 720×576 的 4:3 变形流（16:9 横向压扁），
+             * 按 16:9 拉伸才是还原，不留左右黑边。
+             */
+            @Override
+            public void onVideoSizeChanged(androidx.media3.common.VideoSize size) {
+                if (size.height <= 0 || size.width <= 0) return;
+                float sar = size.pixelWidthHeightRatio > 0 ? size.pixelWidthHeightRatio : 1f;
+                float ar = size.width * sar / size.height;
+                boolean changed = Math.abs(ar - videoAspect) > 0.05f;
+                videoAspect = ar;
+                if (prefs.getInt(KEY_RESIZE_MODE, 0) != 0) return; // 手动模式不干预
+                applyResizeMode(0);
+                if (changed && ar < 1.5f) {
+                    setStatus("4:3 片源 → 已自动铺满（INFO 键可改画面比例）");
                     main.removeCallbacks(hideStatus);
                     main.postDelayed(hideStatus, 2600);
                 }
@@ -1593,14 +1614,18 @@ public class MainActivity extends AppCompatActivity {
 
     // ===================== 播放器选项面板（v1.27，INFO 键） =====================
 
-    private static final String[] RESIZE_LABELS = {"适应屏幕(完整)", "填充宽度", "填充高度", "拉伸铺满", "裁剪放大"};
+    private static final String[] RESIZE_LABELS = {"自动 16:9（4:3 自动铺满）", "适应屏幕(完整)", "填充宽度", "填充高度", "拉伸铺满", "裁剪放大"};
+    /** -1 = 自动：宽高比接近 16:9 用「适应屏幕」，4:3 之类按「拉伸铺满」还原 */
     private static final int[] RESIZE_VALUES = {
+            -1,
             androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT,
             androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIXED_WIDTH,
             androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIXED_HEIGHT,
             androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FILL,
             androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM
     };
+    /** 当前片源宽高比（含 SAR 修正）；0 = 未知，先按宽屏处理 */
+    private float videoAspect = 0f;
     private static final int[] SLEEP_MINUTES = {15, 30, 45, 60, 90, 120};
 
     /** INFO 键呼出：画面比例 / 音频同步 / 统计浮层 / 收藏 / 睡眠定时 */
@@ -1671,14 +1696,27 @@ public class MainActivity extends AppCompatActivity {
                 .show();
     }
 
+    /** 应用画面比例：索引 0 = 自动（按片源宽高比选 适应/拉伸），1..5 = 手动模式 */
+    private void applyResizeMode(int index) {
+        if (index < 0 || index >= RESIZE_VALUES.length) index = 0;
+        int mode = RESIZE_VALUES[index];
+        if (mode < 0) {
+            // 未知或接近 16:9 → 适应屏幕；明显更窄（4:3 / 5:4 / 1.25 等）→ 拉伸铺满
+            mode = (videoAspect > 0f && videoAspect < 1.5f)
+                    ? androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FILL
+                    : androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT;
+        }
+        if (playerView != null) playerView.setResizeMode(mode);
+    }
+
     private void showResizeDialog() {
         int cur = prefs.getInt(KEY_RESIZE_MODE, 0);
         if (cur < 0 || cur >= RESIZE_LABELS.length) cur = 0;
         new AlertDialog.Builder(this)
                 .setTitle("画面比例")
                 .setSingleChoiceItems(RESIZE_LABELS, cur, (d, which) -> {
-                    playerView.setResizeMode(RESIZE_VALUES[which]);
                     prefs.edit().putInt(KEY_RESIZE_MODE, which).apply();
+                    applyResizeMode(which);
                     setStatus("画面比例：" + RESIZE_LABELS[which]);
                     d.dismiss();
                     main.removeCallbacks(hideStatus);

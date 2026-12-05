@@ -32,6 +32,12 @@ struct PrototypeTVApp: App {
                 Divider()
                 Button(player.isMuted ? "取消静音" : "静音") { player.isMuted.toggle() }
                     .keyboardShortcut("m", modifiers: [.command])
+                Divider()
+                Picker("画面比例", selection: $player.aspectMode) {
+                    Text("自动（4:3 自动铺满）").tag(0)
+                    Text("适应屏幕（保留黑边）").tag(1)
+                    Text("拉伸铺满").tag(2)
+                }
             }
         }
     }

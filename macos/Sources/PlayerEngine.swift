@@ -17,6 +17,15 @@ final class PlayerEngine: ObservableObject {
     @Published private(set) var isBuffering = false
     @Published private(set) var speedText = ""
     @Published private(set) var resolutionText = ""
+    /// 画面比例：0 = 自动（4:3 片源拉伸铺满），1 = 适应（保留黑边），2 = 拉伸铺满
+    @Published var aspectMode: Int = 0 {
+        didSet {
+            if let size = player.currentItem?.presentationSize, size.width > 0 {
+                updateGravity(for: size)
+            }
+        }
+    }
+    @Published private(set) var videoGravity: AVLayerVideoGravity = .resizeAspect
 
     @Published var volume: Double = 1.0 {
         didSet {
@@ -195,6 +204,19 @@ final class PlayerEngine: ObservableObject {
         switching = false
     }
 
+    /// 4:3 之类窄画幅按 16:9 拉伸，避免左右留黑边（国内 SD 台多为 16:9 压扁的变形流）
+    private func updateGravity(for size: CGSize) {
+        guard size.height > 0 else { return }
+        let aspect = size.width / size.height
+        let target: AVLayerVideoGravity
+        switch aspectMode {
+        case 1: target = .resizeAspect
+        case 2: target = .resize
+        default: target = aspect < 1.5 ? .resize : .resizeAspect
+        }
+        if videoGravity.rawValue != target.rawValue { videoGravity = target }
+    }
+
     private func tick() {
         guard channel != nil else { return }
 
@@ -211,6 +233,7 @@ final class PlayerEngine: ObservableObject {
 
         if let size = player.currentItem?.presentationSize, size.width > 0 {
             resolutionText = "\(Int(size.width))×\(Int(size.height))"
+            updateGravity(for: size)
         }
 
         isPlaying = player.timeControlStatus != .paused

@@ -505,7 +505,7 @@ struct PlayerScreen: View {
             Color.black
 
             if player.channel != nil {
-                PlayerSurface(player: player.player)
+                PlayerSurface(player: player.player, gravity: player.videoGravity)
             } else {
                 emptyState
             }
