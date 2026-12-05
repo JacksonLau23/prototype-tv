@@ -213,6 +213,9 @@ enum Catalog {
             return "CCTV" + (upper.contains("8K") ? "8K" : "4K")
         }
         if upper.contains("CCTV"), let g = s.firstGroups(CCTV_PATTERN), g.count >= 3 {
+            // CCTV-4 欧洲/美洲是独立频道，不能被归并为同一个 CCTV4
+            if upper.contains("欧洲") { return "CCTV4EU" }
+            if upper.contains("美洲") { return "CCTV4US" }
             return "CCTV" + g[1] + (g[2].isEmpty ? "" : "PLUS")
         }
         if upper.contains("CGTN") {
