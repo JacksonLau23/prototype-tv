@@ -197,8 +197,45 @@ final class ChannelStore: ObservableObject {
         apply(text, name: name)
     }
 
+    /// 从订阅 URL 加载（m3u / TVBox json / txt），在后台抓取并解析，主线程回填。
+    func importSubscription(url: String) {
+        guard let u = URL(string: url), ["http", "https"].contains(u.scheme?.lowercased() ?? "") else {
+            errorText = "请输入 http(s) 开头的订阅地址"
+            return
+        }
+        errorText = nil
+        sourceName = "正在加载订阅…"
+        URLSession.shared.dataTask(with: u) { [weak self] data, response, error in
+            guard let self = self else { return }
+            if let error = error {
+                Task { @MainActor in self.errorText = "订阅加载失败：\(error.localizedDescription)" }
+                return
+            }
+            guard let data = data, let raw = String(data: data, encoding: .utf8) else {
+                Task { @MainActor in self.errorText = "订阅内容无法读取（编码或为空）" }
+                return
+            }
+            let resolved = SubscriptionResolver.resolve(raw) { subUrl in
+                guard let su = URL(string: subUrl) else { return nil }
+                var req = URLRequest(url: su, timeoutInterval: 20)
+                req.setValue("Mozilla/5.0", forHTTPHeaderField: "User-Agent")
+                guard let d = try? URLSession.shared.synchronousData(with: req) else { return nil }
+                return String(data: d, encoding: .utf8)
+            }
+            Task { @MainActor in
+                if let m3u = resolved {
+                    self.apply(m3u, name: "订阅 · \(u.host ?? "")")
+                } else {
+                    self.errorText = "这个订阅没解析出频道（支持 m3u/json/txt）"
+                }
+            }
+        }.resume()
+    }
+
     private func apply(_ text: String, name: String) {
-        let parsed = M3uParser.parse(text)
+        // v1.43：json / txt 订阅先归一成 m3u
+        let m3u = text.contains("#EXTINF") ? text : (SubscriptionResolver.resolve(text) ?? text)
+        let parsed = M3uParser.parse(m3u)
         guard !parsed.isEmpty else {
             errorText = "频道表解析结果为空"
             return
@@ -296,5 +333,23 @@ final class ChannelStore: ObservableObject {
         list.insert(c.id, at: 0)
         if list.count > 30 { list = Array(list.prefix(30)) }
         recentIDs = list
+    }
+}
+
+// 同步 GET，仅供 SubscriptionResolver 的嵌套抓取回调使用（后台线程调用）
+extension URLSession {
+    func synchronousData(with request: URLRequest) throws -> Data {
+        let semaphore = DispatchSemaphore(value: 0)
+        var result: Data?
+        var failure: Error?
+        let task = self.dataTask(with: request) { data, _, err in
+            result = data
+            failure = err
+            semaphore.signal()
+        }
+        task.resume()
+        _ = semaphore.wait(timeout: .now() + 25)
+        if let failure = failure { throw failure }
+        return result ?? Data()
     }
 }

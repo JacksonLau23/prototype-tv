@@ -123,6 +123,10 @@ public class MainActivity extends AppCompatActivity {
                     "https://gh-proxy.com/" + SPORTS, SPORTS),
             new Source("纯体育赛事（NBA / NFL / ESPN / UFC）", new String[]{
                     "https://gh-proxy.com/" + SPORTS, SPORTS}),
+            // v1.43：TVBox JSON 订阅（需设备鉴权，电视端网络加载）。通用解析器会自动识别 JSON / txt / m3u。
+            new Source("TVBox 订阅（kstore · 需电视端网络）", new String[]{
+                    "https://16409.kstore.vip/tv/ngzmods.json",
+                    "https://16409.kstore.vip/tv/beiyong.json"}),
     };
 
     private static final String PREF = "iptv_pref";
@@ -132,7 +136,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_CHIP_ORDER = "chip_order_v1";
     private static final String KEY_ASSET_VER = "asset_ver";
     /** 内置频道表版本号：每次变更内置表后 +1，自动把用户切回内置源 + 全部分类 */
-    private static final int ASSET_VER = 31;
+    private static final int ASSET_VER = 32;
     /** v1.21 实时简中字幕：旁路服务地址、开关、范围、时钟偏移 */
     private static final String KEY_SUBTITLE_ON = "subtitle_on";
     private static final String KEY_SUBTITLE_URL = "subtitle_url";
@@ -751,7 +755,7 @@ public class MainActivity extends AppCompatActivity {
                 String text = mirrors[i].startsWith("asset://")
                         ? readAsset(mirrors[i].substring(8))
                         : httpGet(mirrors[i]);
-                if (text != null && text.contains("#EXTINF")) return text;
+                if (text != null && SubscriptionResolver.looksLikeSubscription(text)) return text;
             } catch (Exception ignored) {
                 // 换下一个镜像
             }
@@ -790,7 +794,14 @@ public class MainActivity extends AppCompatActivity {
                 main.post(() -> setStatus("所有镜像都连不上，按菜单键换个源"));
                 return;
             }
-            text = mergeExtras(text, src.extras, s -> main.post(() -> setStatus(s)));
+            // v1.43：JSON / 文本订阅先归一成 M3U，再合并附加体育源
+            String resolved = resolveForApply(text);
+            if (resolved == null) {
+                loading = false;
+                main.post(() -> setStatus("这个订阅没解析出频道，换个源试试"));
+                return;
+            }
+            text = mergeExtras(resolved, src.extras, s -> main.post(() -> setStatus(s)));
             writeFile(cacheFile(), text);
             prefs.edit().putInt(KEY_SOURCE, fi).apply();
             List<Channel> list = M3uParser.parse(text);
@@ -2119,7 +2130,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void showUrlDialog() {
         EditText input = new EditText(this);
-        input.setHint("https://example.com/live.m3u");
+        input.setHint("m3u / TVBox json / txt 订阅地址");
         input.setSingleLine(true);
         input.setInputType(InputType.TYPE_TEXT_VARIATION_URI);
 
@@ -2130,7 +2141,7 @@ public class MainActivity extends AppCompatActivity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         new AlertDialog.Builder(this)
-                .setTitle("输入播放列表地址")
+                .setTitle("输入订阅地址（m3u / json / txt）")
                 .setView(box)
                 .setPositiveButton("加载", (d, w) -> loadCustom(input.getText().toString().trim()))
                 .setNegativeButton("取消", null)
@@ -2143,11 +2154,23 @@ public class MainActivity extends AppCompatActivity {
         io.execute(() -> {
             try {
                 String text = httpGet(url);
-                applyPlaylistText(text, "自定义源");
+                String resolved = resolveForApply(text);
+                if (resolved == null) {
+                    main.post(() -> setStatus("这个订阅没解析出频道（支持 m3u/json/txt）"));
+                    return;
+                }
+                applyPlaylistText(resolved, "自定义源");
             } catch (Exception e) {
                 main.post(() -> setStatus("加载失败：" + brief(e.getMessage())));
             }
         });
+    }
+
+    /** v1.43：m3u 原样透传，json/txt 订阅归一成 m3u；无法解析返回 null */
+    private String resolveForApply(String text) {
+        if (text == null) return null;
+        String r = text.contains("#EXTINF") ? text : SubscriptionResolver.resolve(text, this::httpGet);
+        return (r != null && r.contains("#EXTINF")) ? r : null;
     }
 
     /** v1.27：把一段 m3u 文本解析并应用为当前频道表（链接/文件/扫码推源共用） */
@@ -2208,7 +2231,12 @@ public class MainActivity extends AppCompatActivity {
                 while ((n = in.read(b)) > 0) buf.write(b, 0, n);
                 in.close();
                 String text = new String(buf.toByteArray(), StandardCharsets.UTF_8);
-                applyPlaylistText(text, "文件导入");
+                String resolved = resolveForApply(text);
+                if (resolved == null) {
+                    main.post(() -> setStatus("文件不是可识别的 m3u/json/txt 订阅"));
+                    return;
+                }
+                applyPlaylistText(resolved, "文件导入");
             } catch (Exception e) {
                 main.post(() -> setStatus("读取文件失败：" + brief(e.getMessage())));
             }
@@ -2302,10 +2330,16 @@ public class MainActivity extends AppCompatActivity {
                         String u = java.net.URLDecoder.decode(payload.substring(4), "UTF-8");
                         String text = httpGet(u);
                         final String label = "手机推源";
-                        main.post(() -> applyPlaylistText(text, label));
+                        String resolved = resolveForApply(text);
+                        if (resolved == null) resolved = text;
+                        final String toApply = resolved;
+                        main.post(() -> applyPlaylistText(toApply, label));
                     } else {
                         final String text = java.net.URLDecoder.decode(payload, "UTF-8");
-                        main.post(() -> applyPlaylistText(text, "手机推源"));
+                        String resolved = resolveForApply(text);
+                        if (resolved == null) resolved = text;
+                        final String toApply = resolved;
+                        main.post(() -> applyPlaylistText(toApply, "手机推源"));
                     }
                     resp.append("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: 25\r\nConnection: close\r\n\r\n推送成功，请看电视画面");
                 } else {

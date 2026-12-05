@@ -128,6 +128,8 @@ struct SidebarView: View {
     @Binding var showSidebar: Bool
 
     @State private var dropTarget: SidebarCategory?
+    @State private var showSubURL = false
+    @State private var subURL = "https://16409.kstore.vip/tv/ngzmods.json"
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -264,6 +266,46 @@ struct SidebarView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            Button {
+                showSubURL = true
+            } label: {
+                HStack(spacing: 7) {
+                    Image(systemName: "link.badge.plus")
+                        .font(.system(size: 11, weight: .medium))
+                    Text("从订阅地址导入…")
+                        .font(.system(size: 11.5))
+                    Spacer()
+                }
+                .foregroundStyle(Theme.sub)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 10)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help("支持 m3u / TVBox json / txt 订阅")
+            .sheet(isPresented: $showSubURL) {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("输入订阅地址").font(.headline)
+                    TextField("https://example.com/list.json", text: $subURL)
+                        .textFieldStyle(.roundedBorder)
+                        .frame(width: 420)
+                    Text("支持 m3u / TVBox JSON / txt；kstore 订阅需设备鉴权，可能在 Mac 上无法加载。")
+                        .font(.caption).foregroundStyle(.secondary)
+                        .frame(width: 420, alignment: .leading)
+                    HStack {
+                        Spacer()
+                        Button("取消") { showSubURL = false }
+                        Button("加载") {
+                            let url = subURL
+                            showSubURL = false
+                            store.importSubscription(url: url)
+                        }
+                        .keyboardShortcut(.defaultAction)
+                    }
+                }
+                .padding(20)
+                .frame(width: 460)
+            }
         }
         .padding(.bottom, 8)
     }
