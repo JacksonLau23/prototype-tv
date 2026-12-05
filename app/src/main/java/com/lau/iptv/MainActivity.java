@@ -25,6 +25,7 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.media3.common.C;
+import androidx.media3.common.Format;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.audio.AudioProcessor;
 import androidx.media3.common.MimeTypes;
@@ -40,6 +41,8 @@ import androidx.media3.exoplayer.analytics.AnalyticsListener;
 import androidx.media3.exoplayer.audio.AudioOffloadSupport;
 import androidx.media3.exoplayer.audio.AudioSink;
 import androidx.media3.exoplayer.audio.DefaultAudioSink;
+import androidx.media3.exoplayer.audio.ForwardingAudioSink;
+import androidx.media3.exoplayer.mediacodec.MediaCodecSelector;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 import androidx.media3.exoplayer.source.MediaSource;
 import androidx.media3.exoplayer.rtsp.RtspMediaSource;
@@ -514,19 +517,49 @@ public class MainActivity extends AppCompatActivity {
             source.addTransferListener(speedMeter);
             return source;
         };
+        // v1.40：Android 5.0/5.1 电视的系统解码器在配置 MP3 音轨时会触发
+        // libstagefright ACodec.cpp CHECK_EQ(getParameter(OMX_IndexParamAudioMp3), OK) 原生断言，
+        // 直接杀掉整个进程（Java 层 catch 不到）。对 API<=22 屏蔽 MP3 解码器与直通路径：
+        // 播放器会跳过 MP3 音轨，含 AAC 音轨的直播流自动选 AAC，不会再把音频交给系统 MP3 组件。
+        final boolean blockMp3 = android.os.Build.VERSION.SDK_INT <= 22;
+        MediaCodecSelector safeCodecSelector = (mime, secure, tunneling) -> {
+            if (blockMp3 && MimeTypes.AUDIO_MPEG.equals(mime)) {
+                return Collections.emptyList();
+            }
+            return MediaCodecSelector.DEFAULT.getDecoderInfos(mime, secure, tunneling);
+        };
         // v1.22：把响度归一化装进 AudioSink 的 processor 链，对所有源（HLS/RTSP/平台源）生效。
         // 强制 16bit PCM 输出 + 禁用 offload，保证 processor 一定拿到可处理的 PCM。
         DefaultRenderersFactory renderers = new DefaultRenderersFactory(this) {
+            {
+                setMediaCodecSelector(safeCodecSelector);
+            }
+
             @Override
             protected AudioSink buildAudioSink(Context context, boolean enableFloatOutput,
                                               boolean enableAudioTrackPlaybackParams) {
-                return new DefaultAudioSink.Builder(context)
+                AudioSink base = new DefaultAudioSink.Builder(context)
                         .setEnableFloatOutput(false)
                         .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
                         .setAudioProcessors(new AudioProcessor[]{loudness})
                         .setAudioOffloadSupportProvider(
                                 (format, attrs) -> AudioOffloadSupport.DEFAULT_UNSUPPORTED)
                         .build();
+                if (!blockMp3) return base;
+                // 双保险：阻止 MP3 走 AudioTrack 直通，强制播放器不去选 MP3 音轨
+                return new ForwardingAudioSink(base) {
+                    @Override
+                    public boolean supportsFormat(Format format) {
+                        if (MimeTypes.AUDIO_MPEG.equals(format.sampleMimeType)) return false;
+                        return super.supportsFormat(format);
+                    }
+
+                    @Override
+                    public int getFormatSupport(Format format) {
+                        if (MimeTypes.AUDIO_MPEG.equals(format.sampleMimeType)) return 0;
+                        return super.getFormatSupport(format);
+                    }
+                };
             }
         };
         player = new ExoPlayer.Builder(this)

@@ -6,6 +6,9 @@ YouTube TV 官方版式的 Android TV 直播应用。内置全网抓取、逐条
 
 ## 特性
 
+- 🆕 **v1.40：修复 Android 5.0/5.1 电视上播放 MP3 音轨时的原生崩溃**
+  - TCL 等 API ≤ 22 设备的 `libstagefright` 在配置 `audio/mpeg` 解码器时会触发 `OMX_IndexParamAudioMp3` 断言（`CHECK_EQ(..., OK) failed`），直接杀掉应用进程，Java 层无法捕获
+  - 改为仅在这类老系统上屏蔽 MP3 解码器与 AudioTrack 直通路径：播放器跳过 MP3 音轨，含 AAC 音轨的直播流自动选 AAC；Android 6.0+ 设备完全不受影响
 - 📺 内置 511 条频道线路（应用内逐条实测；央视 / 卫视 / 地方台 / 香港 / 台湾 / 澳门 / 体育 / 音乐 / **YouTube** / 海外国别…），全表 URL 严格去重
 - 🆕 **v1.31 / v1.32：全表源体检 + 移除 Twitch（电视端逐条探测）**
   - **http / https 源**：538 条全部用 `ProbeReceiver`（与播放器同款网络栈）逐条探测，失败项再复测一轮排除抖动 —— 稳定失效 61 条全部清理（404 死链、403 防盗链、主机无响应）
