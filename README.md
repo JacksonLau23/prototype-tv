@@ -6,6 +6,11 @@ YouTube TV 官方版式的 Android TV 直播应用。内置全网抓取、逐条
 
 ## 特性
 
+- 🆕 **v1.43：通用订阅解析（TVBox JSON / 文本列表 / m3u）**
+  - 新增 `SubscriptionResolver`：菜单「手动输入订阅地址」、文件导入、手机推源、预设「TVBox 订阅（kstore）」都能识别三类格式
+  - TVBox JSON 的 `live` 数组会自动递归抓取子源（`.m3u` / `.txt` / 嵌套 JSON），点播 spider 的 `urls` / `sites` 会被跳过，只保留直播频道
+  - 文本列表支持 `#genre#分组` + `频道名,URL`（一行多线路取首条，同名频道由 M3uParser 合并为一台多线路）
+  - macOS 版同步支持，侧栏新增「从订阅地址导入…」；kstore 这类订阅需设备鉴权，请在电视端网络下加载
 - 🆕 **v1.40：修复 Android 5.0/5.1 电视上播放 MP3 音轨时的原生崩溃**
   - TCL 等 API ≤ 22 设备的 `libstagefright` 在配置 `audio/mpeg` 解码器时会触发 `OMX_IndexParamAudioMp3` 断言（`CHECK_EQ(..., OK) failed`），直接杀掉应用进程，Java 层无法捕获
   - 改为仅在这类老系统上屏蔽 MP3 解码器与 AudioTrack 直通路径：播放器跳过 MP3 音轨，含 AAC 音轨的直播流自动选 AAC；Android 6.0+ 设备完全不受影响
