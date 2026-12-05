@@ -173,6 +173,9 @@ public final class Catalog {
         // CCTV-4K / CCTV-8K 先判定，避免被 CCTV 正则截成 4 / 8
         if (n.contains("8K")) return 785;
         if (n.contains("4K")) return 780;
+        // CCTV-4 欧洲 / 美洲 是海外版，排在 CCTV-17 之后，不插在国内频道序列中间
+        if (n.contains("欧洲") || n.contains("EUROPE")) return 175;
+        if (n.contains("美洲") || n.contains("AMERICA")) return 176;
         Matcher m = CCTV.matcher(name);
         if (m.find()) {
             int num = Integer.parseInt(m.group(1));
@@ -319,6 +322,10 @@ public final class Catalog {
         }
         String n = name == null ? "" : name;
         String g = group == null ? "" : group.trim();
+        // 央视 / CGTN 一律算国内：纯英文台名（CCTV-1）原本会掉进「其他」，
+        // 而「CCTV-4 欧洲」因带中文被判中国大陆，导致排序被打乱
+        String up0 = n.toUpperCase();
+        if (up0.startsWith("CCTV") || up0.startsWith("CGTN") || g.contains("央视")) return "中国大陆";
         // 分组已明确标注港澳台时直接采用（TVBS 等英文台名会被 TVB 关键词误判成香港）
         if ("香港".equals(g) || "澳门".equals(g) || "台湾".equals(g) || "港澳台".equals(g)) return g;
         String text = n + " " + g;

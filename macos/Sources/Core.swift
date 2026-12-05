@@ -193,6 +193,9 @@ enum Catalog {
         }
         if n.contains("8K") { return 785 }
         if n.contains("4K") { return 780 }
+        // CCTV-4 欧洲 / 美洲 是海外版，排在 CCTV-17 之后，不插在国内频道序列中间
+        if n.contains("欧洲") || n.contains("EUROPE") { return 175 }
+        if n.contains("美洲") || n.contains("AMERICA") { return 176 }
         if let g = name.firstGroups(CCTV_PATTERN), g.count >= 3, let num = Int(g[1]) {
             return num * 10 + (g[2].isEmpty ? 0 : 5)
         }
