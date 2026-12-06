@@ -136,7 +136,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_CHIP_ORDER = "chip_order_v1";
     private static final String KEY_ASSET_VER = "asset_ver";
     /** 内置频道表版本号：每次变更内置表后 +1，自动把用户切回内置源 + 全部分类 */
-    private static final int ASSET_VER = 33;
+    private static final int ASSET_VER = 35;
     /** v1.21 实时简中字幕：旁路服务地址、开关、范围、时钟偏移 */
     private static final String KEY_SUBTITLE_ON = "subtitle_on";
     private static final String KEY_SUBTITLE_URL = "subtitle_url";
@@ -173,6 +173,9 @@ public class MainActivity extends AppCompatActivity {
     /** 返回键触发彻底退出后，禁止任何残留异步回调再次拉起播放 */
     private boolean exiting = false;
     private RtspMediaSource.Factory rtspFactory;
+    /** v1.47：当前线路要求的 UA / Referer（来自 m3u 条目的 http-user-agent / http-referer） */
+    private String currentUa = UA;
+    private String currentReferer = null;
     private SpeedMeter speedMeter;
     /** 物理网络句柄：普通频道直连；YouTube 直播需临时恢复默认（走代理）网络 */
     private ConnectivityManager connectivity;
@@ -517,7 +520,8 @@ public class MainActivity extends AppCompatActivity {
 
         speedMeter = new SpeedMeter();
         DataSource.Factory ds = () -> {
-            DataSource source = new TrustAllDataSource(UA, 12000, 18000);
+            // v1.47：按当前线路的条目属性使用自定义 UA / Referer
+            DataSource source = new TrustAllDataSource(currentUa, currentReferer, 12000, 18000);
             source.addTransferListener(speedMeter);
             return source;
         };
@@ -1263,6 +1267,9 @@ public class MainActivity extends AppCompatActivity {
 
     private void debugPlay(String url) {
         debugPlaying = true;
+        // v1.47：adb 诊断时可指定 --es ua / --es referer 验证需要鉴权的源
+        if (getIntent().hasExtra("ua")) currentUa = getIntent().getStringExtra("ua");
+        if (getIntent().hasExtra("referer")) currentReferer = getIntent().getStringExtra("referer");
         loudness.onChannelChanged();
         bufferTimeoutMs = bufferTimeoutFor(url);
         try {
@@ -1416,6 +1423,8 @@ public class MainActivity extends AppCompatActivity {
         // v1.27：换台前把当前画面冻结成一张静态图盖住播放器，等新频道首帧渲染后再淡出
         captureFreezeFrame();
         try {
+            currentUa = c.uaFor(playUrl) == null ? UA : c.uaFor(playUrl);
+            currentReferer = c.refererFor(playUrl);
             MediaItem.Builder b = new MediaItem.Builder()
                     .setUri(playUrl)
                     .setMediaId(String.valueOf(currentIndex));

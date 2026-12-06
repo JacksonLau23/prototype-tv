@@ -12,6 +12,12 @@ struct Channel: Identifiable, Hashable {
     var region: String
     var order: Int
     var platform: String = ""
+    /// v1.47：按线路记录自定义请求头（m3u 的 http-user-agent / http-referer）
+    var uaByURL: [String: String] = [:]
+    var refererByURL: [String: String] = [:]
+
+    func userAgent(for url: String) -> String? { uaByURL[url] }
+    func referer(for url: String) -> String? { refererByURL[url] }
 
     /// 可播放线路：http(s) 直连 + ytlive://（播放前由 YouTubeResolver 换成真实 HLS 地址）
     var playableURLs: [String] {
@@ -479,6 +485,8 @@ enum M3uParser {
                 for u in c.urls where !exist.urls.contains(u) && exist.urls.count < 8 {
                     exist.urls.append(u)
                 }
+                exist.uaByURL.merge(c.uaByURL) { a, _ in a }
+                exist.refererByURL.merge(c.refererByURL) { a, _ in a }
                 if exist.platform.isEmpty && !c.platform.isEmpty { exist.platform = c.platform }
                 if (exist.group.isEmpty || exist.group.contains("更新时间")) && !c.group.isEmpty {
                     exist.group = c.group
@@ -507,6 +515,8 @@ enum M3uParser {
         var group = ""
         var logo = ""
         var tvgId = ""
+        var pendingUA: String?
+        var pendingReferer: String?
 
         for rawLine in text.components(separatedBy: .newlines) {
             let line = rawLine.trimmingCharacters(in: .whitespaces)
@@ -517,6 +527,18 @@ enum M3uParser {
                 logo = attr(line, "tvg-logo") ?? ""
                 let tvgName = attr(line, "tvg-name") ?? ""
                 tvgId = attr(line, "tvg-id") ?? ""
+                pendingUA = attr(line, "http-user-agent")
+                pendingReferer = attr(line, "http-referer")
+                if let header = attr(line, "http-header") {
+                    for part in header.components(separatedBy: CharacterSet(charactersIn: "&|")) {
+                        guard let eq = part.firstIndex(of: "=") else { continue }
+                        let k = part[..<eq].trimmingCharacters(in: .whitespaces).lowercased()
+                        let v = String(part[part.index(after: eq)...]).trimmingCharacters(in: .whitespaces)
+                        if v.isEmpty { continue }
+                        if k == "referer" || k == "referrer" { pendingReferer = v }
+                        else if k == "user-agent" { pendingUA = v }
+                    }
+                }
                 var display = ""
                 if let comma = line.lastIndex(of: ",") {
                     display = String(line[line.index(after: comma)...]).trimmingCharacters(in: .whitespaces)
@@ -541,8 +563,11 @@ enum M3uParser {
                                 order: Catalog.order(group: group, name: channelName))
                 if line.hasPrefix("ytlive://") { c.platform = "YouTube" }
                 else if line.hasPrefix("twitchlive://") { c.platform = "Twitch" }
+                if let ua = pendingUA { c.uaByURL[line] = ua }
+                if let rf = pendingReferer { c.refererByURL[line] = rf }
                 out.append(c)
                 name = nil; group = ""; logo = ""; tvgId = ""
+                pendingUA = nil; pendingReferer = nil
             }
         }
         return out

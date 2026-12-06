@@ -28,7 +28,7 @@ public class M3uParser {
             if (exist == null) {
                 merged.put(key, c);
             } else {
-                for (String u : c.urls) exist.addUrl(u);
+                for (String u : c.urls) exist.addUrl(u, c.uaFor(u), c.refererFor(u));
                 if (exist.platform.isEmpty() && !c.platform.isEmpty()) exist.platform = c.platform;
                 // 分组优先取更"像电视频道"的那个
                 if ((exist.group.isEmpty() || exist.group.contains("更新时间"))
@@ -61,6 +61,9 @@ public class M3uParser {
         String pendingGroup = "";
         String pendingLogo = "";
         String pendingTvgId = "";
+        // v1.47：条目级请求头（部分源要求特定 UA / Referer）
+        String pendingUa = null;
+        String pendingReferer = null;
 
         String[] lines = text.split("\r?\n");
         for (String raw : lines) {
@@ -84,6 +87,21 @@ public class M3uParser {
                 pendingGroup = group == null ? "" : group;
                 pendingLogo = logo == null ? "" : logo;
                 pendingTvgId = tvgId == null ? "" : tvgId;
+                pendingUa = attr(line, "http-user-agent");
+                pendingReferer = attr(line, "http-referer");
+                // 兼容 http-header="Referer=xxx&User-Agent=yyy" 写法
+                String header = attr(line, "http-header");
+                if (header != null) {
+                    for (String part : header.split("[&|]")) {
+                        int eq = part.indexOf('=');
+                        if (eq <= 0) continue;
+                        String k = part.substring(0, eq).trim().toLowerCase();
+                        String v = part.substring(eq + 1).trim();
+                        if (v.isEmpty()) continue;
+                        if (k.equals("referer") || k.equals("referrer")) pendingReferer = v;
+                        else if (k.equals("user-agent")) pendingUa = v;
+                    }
+                }
             } else if (line.startsWith("#EXTGRP:")) {
                 pendingGroup = line.substring("#EXTGRP:".length()).trim();
             } else if (line.startsWith("#")) {
@@ -97,12 +115,14 @@ public class M3uParser {
                 c.region = Catalog.regionOf(pendingName, pendingGroup, pendingTvgId);
                 if (line.startsWith("ytlive://")) c.platform = "YouTube";
                 else if (line.startsWith("twitchlive://")) c.platform = "Twitch";
-                c.addUrl(line);
+                c.addUrl(line, pendingUa, pendingReferer);
                 out.add(c);
                 pendingName = null;
                 pendingGroup = "";
                 pendingLogo = "";
                 pendingTvgId = "";
+                pendingUa = null;
+                pendingReferer = null;
             }
         }
         return out;

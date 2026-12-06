@@ -6,6 +6,10 @@ YouTube TV 官方版式的 Android TV 直播应用。内置全网抓取、逐条
 
 ## 特性
 
+- 🆕 **v1.47：条目级 UA / Referer 支持 + 凤凰中文台**
+  - M3U 里现在支持 `http-user-agent="…"`、`http-referer="…"`（以及 `http-header="Referer=…&User-Agent=…"`），按线路生效，Android 走 `TrustAllDataSource`、macOS 走 `AVURLAssetHTTPHeaderFieldsKey`
+  - 新增 **凤凰卫视中文台**（720p HD / 16:9），凤凰资讯改为「动态取 token 转发」优先、原 FLV 作备线
+  - adb 诊断支持 `--es ua` / `--es referer` 验证鉴权源
 - 🆕 **v1.46：4:3 片源自动铺满 16:9**
   - 国内不少 SD 频道是 720×576 的 4:3 变形流（16:9 画面被横向压扁），按原比例播放会左右留黑边、字幕也变窄
   - 新增「自动 16:9」默认模式：片源宽高比 < 1.5 时自动拉伸铺满（还原正确几何），接近 16:9 时按适应屏幕显示

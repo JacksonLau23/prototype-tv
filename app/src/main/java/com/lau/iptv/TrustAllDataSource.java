@@ -30,6 +30,8 @@ import javax.net.ssl.X509TrustManager;
  */
 public class TrustAllDataSource extends BaseDataSource {
     private final String ua;
+    /** 可选 Referer：部分源（凤凰/咪咕转发等）会校验来源页 */
+    private final String referer;
     private final int connectMs, readMs;
     private HttpURLConnection conn;
     private InputStream in;
@@ -39,8 +41,14 @@ public class TrustAllDataSource extends BaseDataSource {
     public TrustAllDataSource() { this("Mozilla/5.0", 12000, 18000); }
 
     public TrustAllDataSource(String ua, int connectMs, int readMs) {
+        this(ua, null, connectMs, readMs);
+    }
+
+    /** v1.47：按条目自定义 UA / Referer（m3u 里的 http-user-agent / http-referer） */
+    public TrustAllDataSource(String ua, String referer, int connectMs, int readMs) {
         super(/* isNetwork= */ true);
-        this.ua = ua;
+        this.ua = ua == null || ua.isEmpty() ? "Mozilla/5.0" : ua;
+        this.referer = referer == null || referer.isEmpty() ? null : referer;
         this.connectMs = connectMs;
         this.readMs = readMs;
     }
@@ -69,6 +77,7 @@ public class TrustAllDataSource extends BaseDataSource {
                 conn.setConnectTimeout(connectMs);
                 conn.setReadTimeout(readMs);
                 conn.setRequestProperty("User-Agent", ua);
+                if (referer != null) conn.setRequestProperty("Referer", referer);
                 conn.setInstanceFollowRedirects(false);
                 if (dataSpec.position > 0) {
                     conn.setRequestProperty("Range", "bytes=" + dataSpec.position + "-");

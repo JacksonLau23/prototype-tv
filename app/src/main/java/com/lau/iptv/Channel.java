@@ -19,6 +19,10 @@ public class Channel {
     /** 仅用于当前分类视图的二次分区标题（国别分类里的新闻/体育/音乐/综合），不持久化 */
     public String sectionTag;
 
+    /** v1.47：按线路地址记录自定义请求头（m3u 的 http-user-agent / http-referer） */
+    private final java.util.HashMap<String, String> uaByUrl = new java.util.HashMap<>();
+    private final java.util.HashMap<String, String> refererByUrl = new java.util.HashMap<>();
+
     public Channel(String name, String group, String logo, int order) {
         this.name = name;
         this.group = group == null ? "" : group;
@@ -28,10 +32,32 @@ public class Channel {
     }
 
     public void addUrl(String url) {
+        addUrl(url, null, null);
+    }
+
+    public void addUrl(String url, String ua, String referer) {
         if (url == null) return;
         String u = url.trim();
         if (u.isEmpty()) return;
         if (!urls.contains(u) && urls.size() < 8) urls.add(u);
+        if (ua != null && !ua.isEmpty()) uaByUrl.put(u, ua);
+        if (referer != null && !referer.isEmpty()) refererByUrl.put(u, referer);
+    }
+
+    /** 该线路需要的 UA，没有则返回 null（走全局 UA） */
+    public String uaFor(String url) {
+        return url == null ? null : uaByUrl.get(url.trim());
+    }
+
+    public String refererFor(String url) {
+        return url == null ? null : refererByUrl.get(url.trim());
+    }
+
+    /** 合并同名频道时把线路的请求头一并带过去 */
+    public void copyHeadersFrom(Channel other) {
+        if (other == null) return;
+        uaByUrl.putAll(other.uaByUrl);
+        refererByUrl.putAll(other.refererByUrl);
     }
 
     public String url() {

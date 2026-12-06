@@ -162,7 +162,19 @@ final class PlayerEngine: ObservableObject {
         currentURL = urlString
         notice = ""
 
-        let item = AVPlayerItem(url: url)
+        // v1.47：带条目自定义 UA / Referer 的源（凤凰转发、咪咕鉴权等）用 AVURLAsset 注入请求头
+        var headers: [String: String] = [:]
+        if let c = channel {
+            if let ua = c.userAgent(for: urlString) { headers["User-Agent"] = ua }
+            if let rf = c.referer(for: urlString) { headers["Referer"] = rf }
+        }
+        let item: AVPlayerItem
+        if headers.isEmpty {
+            item = AVPlayerItem(url: url)
+        } else {
+            let asset = AVURLAsset(url: url, options: ["AVURLAssetHTTPHeaderFieldsKey": headers])
+            item = AVPlayerItem(asset: asset)
+        }
         item.preferredForwardBufferDuration = 4
         player.replaceCurrentItem(with: item)
         player.play()
