@@ -180,7 +180,7 @@ public class MainActivity extends AppCompatActivity {
     /** 物理网络句柄：普通频道直连；YouTube 直播需临时恢复默认（走代理）网络 */
     private ConnectivityManager connectivity;
     private Network physicalNetwork;
-    private RecyclerView sectionList;
+    private RecyclerView channelList;
     private View browseView;
     private TextView titleView;
     private TextView subtitleView;
@@ -189,8 +189,8 @@ public class MainActivity extends AppCompatActivity {
     private TextView nowText;
     private View nowDot;
     private View nowPill;
-    private android.widget.LinearLayout chipsRow;
-    private android.widget.HorizontalScrollView chipsScroll;
+    private android.widget.LinearLayout railRow;
+    private android.widget.ScrollView railScroll;
     /** 诊断：直接播放的线路（仅调试用，正常启动为 null） */
     private String debugUrl;
     /** 当前实际送入播放器的地址（字幕旁路服务要拉同一路流） */
@@ -212,8 +212,11 @@ public class MainActivity extends AppCompatActivity {
     /** v1.27 EPG 节目单缓存 */
     private EpgData epgData;
     private long epgFetchedAt = 0;
+    /** v1.48：列表预热状态（静默拉取 XMLTV，供每行显示当前节目） */
+    private boolean epgLoading = false;
+    private EpgData epgBound;
 
-    private BrowseAdapter adapter;
+    private ChannelListAdapter adapter;
     /** 当前分类过滤（null = 全部） */
     private String chipFilter;
     /** 当前正在播放的频道（可能被过滤掉不在列表里） */
@@ -267,8 +270,10 @@ public class MainActivity extends AppCompatActivity {
     private String hopNotice;
     private boolean loading = false;
     private boolean listShown = true;
-    /** 分类排序模式：焦点在 chips 上时 ←→ 直接移动分类，OK / 返回退出 */
+    /** 分类排序模式：焦点在 rail 上时 ↑↓ 直接移动分类，OK / 返回退出 */
     private boolean chipSortMode = false;
+    /** v1.48：数字键直呼台号的输入缓冲 */
+    private String digitBuf = "";
 
     /** 状态胶囊自动淡出 */
     private final Runnable hideStatus = new Runnable() {
@@ -453,15 +458,15 @@ public class MainActivity extends AppCompatActivity {
         subtitleView = findViewById(R.id.subtitle);
         clockView = findViewById(R.id.clock);
         statusView = findViewById(R.id.status);
-        sectionList = findViewById(R.id.sections);
+        channelList = findViewById(R.id.channel_list);
         browseView = findViewById(R.id.browse);
         playerView = findViewById(R.id.player);
         freezeFrame = findViewById(R.id.freeze_frame);
         nowText = findViewById(R.id.now_text);
         nowDot = findViewById(R.id.now_dot);
         nowPill = findViewById(R.id.now_playing);
-        chipsRow = findViewById(R.id.chips);
-        chipsScroll = findViewById(R.id.chips_scroll);
+        railRow = findViewById(R.id.rail);
+        railScroll = findViewById(R.id.rail_scroll);
         subtitleBox = findViewById(R.id.subtitle_box);
         subtitleZh = findViewById(R.id.subtitle_zh);
         subtitleSrc = findViewById(R.id.subtitle_src);
@@ -582,9 +587,10 @@ public class MainActivity extends AppCompatActivity {
                 .setTimeoutMs(15000)
                 .setUserAgent(UA);
 
-        adapter = new BrowseAdapter((flatIndex, channel) -> play(flatIndex));
-        sectionList.setLayoutManager(new LinearLayoutManager(this));
-        sectionList.setAdapter(adapter);
+        adapter = new ChannelListAdapter((flatIndex, channel) -> play(flatIndex));
+        channelList.setLayoutManager(new LinearLayoutManager(this));
+        channelList.setAdapter(adapter);
+        adapter.attach(channelList);
 
         // 诊断入口：adb ... --es play_url <URL> 直接播放指定线路，用于在电视上抽帧核对频道身份
         String dbg = getIntent().getStringExtra("play_url");
@@ -706,24 +712,75 @@ public class MainActivity extends AppCompatActivity {
         browseView.animate().alpha(1f).setDuration(200).start();
         // 浏览时关掉播放器缓冲圈（避免透过面板显示），缓冲状态由右下胶囊提示
         playerView.setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER);
-        // v1.23：进入选频道时优先聚焦当前正在播放的频道（找不到再回退第一张卡）
-        sectionList.postDelayed(() -> {
+        warmUpEpg();
+        main.removeCallbacks(listEpgTicker);
+        main.postDelayed(listEpgTicker, 30_000);
+        // 竖栏滚到当前分组（进面板第一眼就能看到自己在哪一类）
+        channelList.postDelayed(this::scrollRailToSelected, 60);
+        // v1.23：进入选频道时优先聚焦当前正在播放的频道（找不到再回退第一行）
+        channelList.postDelayed(() -> {
             if (playingChannel != null && adapter.focusChannel(playingChannel)) return;
             if (adapter.getItemCount() > 0 && adapter.focusFirst()) return;
-            if (chipsRow != null && chipsRow.getChildCount() > 0) {
-                chipsRow.getChildAt(0).requestFocus();
+            if (railRow != null && railRow.getChildCount() > 0) {
+                railRow.getChildAt(0).requestFocus();
             }
         }, 180);
     }
 
     private void hideList() {
         listShown = false;
+        main.removeCallbacks(listEpgTicker);
         main.removeCallbacks(hideChannelOsd);
         if (channelOsd != null) channelOsd.setVisibility(View.GONE);
         browseView.animate().alpha(0f).setDuration(200)
                 .withEndAction(() -> browseView.setVisibility(View.GONE)).start();
         playerView.requestFocus();
         playerView.setShowBuffering(PlayerView.SHOW_BUFFERING_ALWAYS);
+    }
+
+    /** 列表每 30 秒刷新一次「当前节目 / 进度」，节目换档不用重进面板 */
+    private final Runnable listEpgTicker = new Runnable() {
+        @Override
+        public void run() {
+            if (!listShown) return;
+            if (epgData != null) adapter.refreshNow();
+            main.postDelayed(this, 30_000);
+        }
+    };
+
+    /** 首次打开列表时静默拉一次 XMLTV，让每行都能显示当前节目（失败不打扰用户） */
+    private void warmUpEpg() {
+        if (epgData != null) {
+            if (epgBound != epgData) {
+                adapter.setEpg(epgData);
+                epgBound = epgData;
+            }
+            return;
+        }
+        if (epgLoading) return;
+        epgLoading = true;
+        io.execute(() -> {
+            byte[] raw = fetchEpg();
+            if (raw == null) {
+                epgLoading = false;
+                android.util.Log.w("IPTV", "EPG 预热失败，列表仅显示台名");
+                return;
+            }
+            boolean gz = raw.length >= 2 && (raw[0] & 0xff) == 0x1f && (raw[1] & 0xff) == 0x8b;
+            final EpgData parsed = EpgData.parse(raw, gz);
+            main.post(() -> {
+                epgLoading = false;
+                epgData = parsed;
+                epgFetchedAt = System.currentTimeMillis();
+                if (parsed.channels.isEmpty()) return;
+                boolean hadFocus = channelList.findFocus() != null;
+                adapter.setEpg(parsed);
+                epgBound = parsed;
+                if (hadFocus && listShown && playingChannel != null) {
+                    adapter.focusChannel(playingChannel);
+                }
+            });
+        });
     }
 
     // ===================== 加载 =====================
@@ -972,7 +1029,7 @@ public class MainActivity extends AppCompatActivity {
         subtitleView.setText(getTitleText());
         if (!keepPlayState) {
             currentIndex = -1;
-            sectionList.scrollToPosition(0);
+            channelList.scrollToPosition(0);
         }
     }
 
@@ -988,10 +1045,10 @@ public class MainActivity extends AppCompatActivity {
         return "YouTube".equals(chip);
     }
 
-    /** 依据当前频道表 + 用户自定义顺序重建 chips 行 */
+    /** 依据当前频道表 + 用户自定义顺序重建左侧分组栏 */
     private void buildChips() {
-        if (chipsRow == null) return;
-        chipsRow.removeAllViews();
+        if (railRow == null) return;
+        railRow.removeAllViews();
         List<String> labels = orderedChips();
 
         // 旧版本遗留的 chip（如「港澳台」或已移除的国家分类）→ 回到「全部」
@@ -1000,9 +1057,35 @@ public class MainActivity extends AppCompatActivity {
             prefs.edit().putString(KEY_CHIP, "").apply();
         }
 
-        for (String label : labels) chipsRow.addView(makeChip(label));
+        for (String label : labels) railRow.addView(makeRailItem(label));
         highlightChips();
+        // 竖栏比屏幕高：重建后把选中分组滚到可见位置（延后到布局完成，否则 getTop 还是 0）
+        railRow.postDelayed(this::scrollRailToSelected, 80);
         android.util.Log.i("IPTV", "CHIP_ORDER " + labels.toString());
+    }
+
+    /** 把左侧竖栏滚到当前选中的分组 */
+    private void scrollRailToSelected() {
+        int i = selectedRailIndex();
+        if (i < 0 || railRow == null || railScroll == null) return;
+        View v = railRow.getChildAt(i);
+        if (v == null) return;
+        int max = Math.max(0, railRow.getHeight() - railScroll.getHeight());
+        int target = Math.max(0, Math.min(v.getTop() - dp(90), max));
+        railScroll.smoothScrollTo(0, target);
+    }
+
+    /** 当前选中分组在 rail 里的下标（没选中返回 -1） */
+    private int selectedRailIndex() {
+        if (railRow == null) return -1;
+        for (int i = 0; i < railRow.getChildCount(); i++) {
+            TextView t = (TextView) railRow.getChildAt(i);
+            boolean sel = chipFilter == null
+                    ? CHIP_ALL.contentEquals(t.getText())
+                    : chipFilter.contentEquals(t.getText());
+            if (sel) return i;
+        }
+        return -1;
     }
 
     // ===================== 自定义分类顺序（v1.15） =====================
@@ -1053,27 +1136,27 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private String chipLabelAt(int i) {
-        if (chipsRow == null || i < 0 || i >= chipsRow.getChildCount()) return "";
-        View v = chipsRow.getChildAt(i);
+        if (railRow == null || i < 0 || i >= railRow.getChildCount()) return "";
+        View v = railRow.getChildAt(i);
         return v instanceof TextView ? ((TextView) v).getText().toString() : "";
     }
 
-    /** 菜单进入排序模式：焦点落到当前分类，←→ 即时移动并保存 */
+    /** 菜单进入排序模式：焦点落到当前分类，↑↓ 即时移动并保存 */
     private void enterChipSortMode() {
         showList();
         chipSortMode = true;
         int focus = 1;
         if (chipFilter != null) {
-            for (int i = 1; i < chipsRow.getChildCount(); i++) {
+            for (int i = 1; i < railRow.getChildCount(); i++) {
                 if (chipFilter.contentEquals(chipLabelAt(i))) { focus = i; break; }
             }
         }
         final int f = focus;
-        setSortStatus("排序模式 · ← → 移动分类 · OK / 返回 保存退出");
+        setSortStatus("排序模式 · ↑ ↓ 移动分组 · OK / 返回 保存退出");
         // showList() 会在 180ms 后把焦点放到卡片上，这里稍后夺回到 chips
         main.postDelayed(() -> {
-            if (!chipSortMode || chipsRow == null) return;
-            View v = chipsRow.getChildAt(f);
+            if (!chipSortMode || railRow == null) return;
+            View v = railRow.getChildAt(f);
             if (v != null) v.requestFocus();
         }, 320);
     }
@@ -1085,7 +1168,7 @@ public class MainActivity extends AppCompatActivity {
         main.postDelayed(hideStatus, 2600);
     }
 
-    /** 交换相邻两个分类（下标为 chipsRow 的位置，0 是固定的「全部」） */
+    /** 交换相邻两个分类（下标为 railRow 的位置，0 是固定的「全部」） */
     private void moveChip(int from, int to) {
         List<String> order = customChipOrder();
         int a = from - 1, b = to - 1;
@@ -1094,39 +1177,42 @@ public class MainActivity extends AppCompatActivity {
         saveChipOrder(order);
         buildChips();   // 顺序即时生效，重建后焦点要还回被移动的 chip
         final String moved = order.get(b);
-        if (chipsRow != null && to < chipsRow.getChildCount()) {
-            chipsRow.getChildAt(to).requestFocus();   // 立即夺回，支持连续快速按 ←→
+        if (railRow != null && to < railRow.getChildCount()) {
+            railRow.getChildAt(to).requestFocus();   // 立即夺回，支持连续快速按 ↑↓
         }
         main.postDelayed(() -> {
-            if (!chipSortMode || chipsRow == null) return;
-            View v = chipsRow.getChildAt(to);
+            if (!chipSortMode || railRow == null) return;
+            View v = railRow.getChildAt(to);
             if (v != null) v.requestFocus();
         }, 60);
         setSortStatus("「" + moved + "」移到第 " + to + " 位 · 已保存 · OK 退出");
     }
 
-    private TextView makeChip(final String label) {
+    /** v1.48：左侧分组竖栏条目（原横向 chip 改为纵向 rail，↑↓ 直达 More 分组） */
+    private TextView makeRailItem(final String label) {
         TextView t = new TextView(this);
         t.setText(label);
-        t.setTextSize(13);
+        t.setTextSize(14);
         t.setTypeface(null, android.graphics.Typeface.BOLD);
-        t.setGravity(android.view.Gravity.CENTER);
-        t.setPadding(dp(18), dp(9), dp(18), dp(9));
+        t.setGravity(android.view.Gravity.START | android.view.Gravity.CENTER_VERTICAL);
+        t.setPadding(dp(14), dp(10), dp(10), dp(10));
         t.setBackgroundResource(R.drawable.chip_bg);
         t.setFocusable(true);
         t.setFocusableInTouchMode(true);
         android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.setMarginEnd(dp(10));
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dp(6);
         t.setLayoutParams(lp);
         t.setOnClickListener(v -> selectChip(label));
-        t.setNextFocusDownId(R.id.sections);
+        t.setNextFocusRightId(R.id.channel_list);
         t.setOnFocusChangeListener((v, has) -> {
             t.setTextColor((has || t.isSelected()) ? 0xFF111111 : 0xFFF2F2F7);
-            t.animate().scaleX(has ? 1.12f : 1f).scaleY(has ? 1.12f : 1f)
+            t.animate().scaleX(has ? 1.04f : 1f).scaleY(has ? 1.04f : 1f)
                     .setDuration(130).start();
             t.setTranslationZ(has ? 18f : 0f);
-            if (has) chipsScroll.smoothScrollTo(Math.max(0, t.getLeft() - dp(160)), 0);
+            if (has) {
+                railScroll.smoothScrollTo(0, Math.max(0, t.getTop() - dp(120)));
+            }
         });
         return t;
     }
@@ -1141,19 +1227,19 @@ public class MainActivity extends AppCompatActivity {
             currentIndex = -1;
             updateNowPlaying(playingChannel);
         }
-        sectionList.scrollToPosition(0);
+        channelList.scrollToPosition(0);
         // 列表重建后焦点会掉，重新落到第一张卡片
-        sectionList.postDelayed(() -> {
-            if (!adapter.focusFirst() && chipsRow != null && chipsRow.getChildCount() > 0) {
-                chipsRow.getChildAt(0).requestFocus();
+        channelList.postDelayed(() -> {
+            if (!adapter.focusFirst() && railRow != null && railRow.getChildCount() > 0) {
+                railRow.getChildAt(0).requestFocus();
             }
         }, 200);
     }
 
     private void highlightChips() {
-        if (chipsRow == null) return;
-        for (int i = 0; i < chipsRow.getChildCount(); i++) {
-            TextView t = (TextView) chipsRow.getChildAt(i);
+        if (railRow == null) return;
+        for (int i = 0; i < railRow.getChildCount(); i++) {
+            TextView t = (TextView) railRow.getChildAt(i);
             boolean sel = chipFilter == null
                     ? CHIP_ALL.contentEquals(t.getText())
                     : chipFilter.contentEquals(t.getText());
@@ -2422,18 +2508,22 @@ public class MainActivity extends AppCompatActivity {
         if (chipSortMode) {
             if (event.getAction() != KeyEvent.ACTION_DOWN) return true;
             int keyCode = event.getKeyCode();
-            View focused = chipsRow == null ? null : chipsRow.findFocus();
-            int idx = focused == null ? -1 : chipsRow.indexOfChild(focused);
-            if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
-                if (idx < 1) {   // 焦点跑丢或落到固定的「全部」上时，送回第一个可排序分类
-                    if (chipsRow != null && chipsRow.getChildCount() > 1) {
-                        chipsRow.getChildAt(1).requestFocus();
+            View focused = railRow == null ? null : railRow.findFocus();
+            int idx = focused == null ? -1 : railRow.indexOfChild(focused);
+            if (keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_DOWN
+                    || keyCode == KeyEvent.KEYCODE_DPAD_LEFT
+                    || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
+                boolean up = keyCode == KeyEvent.KEYCODE_DPAD_UP
+                        || keyCode == KeyEvent.KEYCODE_DPAD_LEFT;
+                if (idx < 1) {   // 焦点跑丢或落到固定的「全部」上时，送回第一个可排序分组
+                    if (railRow != null && railRow.getChildCount() > 1) {
+                        railRow.getChildAt(1).requestFocus();
                     }
                     return true;
                 }
-                int to = idx + (keyCode == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1);
+                int to = idx + (up ? -1 : 1);
                 // 「全部」固定在第 0 位，不参与排序
-                if (to >= 1 && chipsRow != null && to < chipsRow.getChildCount()) {
+                if (to >= 1 && railRow != null && to < railRow.getChildCount()) {
                     moveChip(idx, to);
                 }
                 return true;
@@ -2445,6 +2535,38 @@ public class MainActivity extends AppCompatActivity {
                 return true;
             }
             return true;   // 排序期间屏蔽换台等其它按键
+        }
+        if (event.getAction() == KeyEvent.ACTION_DOWN) {
+            int kc = event.getKeyCode();
+            // 数字键直呼台号（TiviMini 同款）：连按后自动切台
+            int digit = digitOf(kc);
+            if (digit >= 0) {
+                onDigit(digit);
+                return true;
+            }
+            // 焦点在「分组竖栏 / 频道列表」之间左右切换（RecyclerView 默认找不到左侧邻居）
+            if (listShown) {
+                View focus = getCurrentFocus();
+                boolean inList = focus != null && channelList != null && isInside(channelList, focus);
+                boolean inRail = focus != null && railRow != null
+                        && (focus == railRow || railRow.indexOfChild(focus) >= 0);
+                if (kc == KeyEvent.KEYCODE_DPAD_LEFT && inList) {
+                    if (railRow != null && railRow.getChildCount() > 0) {
+                        int i = selectedRailIndex();
+                        if (i < 0) i = 0;
+                        railRow.getChildAt(Math.min(i, railRow.getChildCount() - 1)).requestFocus();
+                    }
+                    return true;
+                }
+                if (kc == KeyEvent.KEYCODE_DPAD_LEFT && inRail) {
+                    hideList();
+                    return true;
+                }
+                if (kc == KeyEvent.KEYCODE_DPAD_RIGHT && inRail) {
+                    if (!adapter.focusFirst() && channelList != null) channelList.requestFocus();
+                    return true;
+                }
+            }
         }
         // v1.23：全屏时确定键必须在分发层拦截。缓冲状态下焦点可能落在 PlayerView 的
         // 内部控件上，走到 Activity.onKeyDown 之前就被消费，导致「按确定键没反应」。
@@ -2462,6 +2584,57 @@ public class MainActivity extends AppCompatActivity {
             }
         }
         return super.dispatchKeyEvent(event);
+    }
+
+    /** 数字键 → 0-9；不是数字返回 -1 */
+    private static int digitOf(int keyCode) {
+        if (keyCode >= KeyEvent.KEYCODE_0 && keyCode <= KeyEvent.KEYCODE_9) {
+            return keyCode - KeyEvent.KEYCODE_0;
+        }
+        if (keyCode >= KeyEvent.KEYCODE_NUMPAD_0 && keyCode <= KeyEvent.KEYCODE_NUMPAD_9) {
+            return keyCode - KeyEvent.KEYCODE_NUMPAD_0;
+        }
+        return -1;
+    }
+
+    /** 累积数字键，1.2 秒无输入后按台号切台（最多 3 位） */
+    private void onDigit(int d) {
+        if (digitBuf.length() >= 3) digitBuf = "";
+        digitBuf += d;
+        setStatus("输入台号 " + digitBuf);
+        main.removeCallbacks(hideStatus);
+        main.removeCallbacks(commitDigits);
+        main.postDelayed(commitDigits, 1200);
+    }
+
+    private final Runnable commitDigits = new Runnable() {
+        @Override
+        public void run() {
+            if (digitBuf.isEmpty()) return;
+            int n;
+            try {
+                n = Integer.parseInt(digitBuf);
+            } catch (Exception e) {
+                n = -1;
+            }
+            digitBuf = "";
+            if (n >= 1 && n <= adapter.size()) {
+                play(n - 1);
+            } else {
+                setStatus(adapter.size() == 0 ? "频道表还没加载好" : "没有第 " + n + " 个频道");
+                main.postDelayed(hideStatus, 1800);
+            }
+        }
+    };
+
+    /** 判断 v 是否在 root 内部（含自身） */
+    private static boolean isInside(View root, View v) {
+        View cur = v;
+        while (cur != null) {
+            if (cur == root) return true;
+            cur = cur.getParent() instanceof View ? (View) cur.getParent() : null;
+        }
+        return false;
     }
 
     @Override

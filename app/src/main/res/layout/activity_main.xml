@@ -144,7 +144,7 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- 浏览浮层：底部面板（v1.13 再缩到约 42% 屏，上方留 58% 播放画面） -->
+    <!-- 浏览浮层：v1.48 两栏（左分组竖栏 + 右纵向频道列表），上方留出正在播放的画面 -->
     <LinearLayout
         android:id="@+id/browse"
         android:layout_width="match_parent"
@@ -152,129 +152,172 @@
         android:orientation="vertical"
         android:visibility="gone">
 
-        <!-- 上方留白：透出正在播放的画面（约 58% 屏） -->
+        <!-- 上方留白：透出正在播放的画面（约 47% 屏） -->
         <View
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="58" />
+            android:layout_weight="24" />
 
         <LinearLayout
             android:id="@+id/panel"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="42"
+            android:layout_weight="76"
             android:background="@drawable/browse_panel"
-            android:orientation="vertical">
+            android:orientation="horizontal"
+            android:paddingStart="40dp"
+            android:paddingTop="16dp"
+            android:paddingEnd="44dp"
+            android:paddingBottom="10dp">
 
-            <!-- 顶栏：YouTube 式扁平，无卡片背景 -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="48dp"
-                android:layout_marginEnd="48dp"
-                android:layout_marginTop="14dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/title"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/app_name"
-                        android:textColor="@color/text"
-                        android:textSize="22sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/subtitle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="1dp"
-                        android:text="@string/loading"
-                        android:textColor="@color/dim"
-                        android:textSize="11sp" />
-                </LinearLayout>
-
-                <!-- 正在播放胶囊（替代原 Hero 横幅） -->
-                <LinearLayout
-                    android:id="@+id/now_playing"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="20dp"
-                    android:background="@drawable/now_pill"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingStart="14dp"
-                    android:paddingTop="6dp"
-                    android:paddingEnd="14dp"
-                    android:paddingBottom="6dp">
-
-                    <View
-                        android:id="@+id/now_dot"
-                        android:layout_width="8dp"
-                        android:layout_height="8dp"
-                        android:background="@drawable/live_dot" />
-
-                    <TextView
-                        android:id="@+id/now_text"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:ellipsize="end"
-                        android:maxWidth="240dp"
-                        android:maxLines="1"
-                        android:text="准备就绪"
-                        android:textColor="@color/text"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/clock"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="20:00"
-                    android:textColor="@color/dim"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <!-- 分类 chips 行：YouTube TV 标志性横向过滤条 -->
-            <HorizontalScrollView
-                android:id="@+id/chips_scroll"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="48dp"
-                android:layout_marginTop="10dp"
+            <!-- 分组竖栏（原横向 chips 改为左侧 rail，遥控器 ↑↓ 直达） -->
+            <ScrollView
+                android:id="@+id/rail_scroll"
+                android:layout_width="132dp"
+                android:layout_height="match_parent"
                 android:clipToPadding="false"
+                android:paddingBottom="14dp"
                 android:scrollbars="none">
 
                 <LinearLayout
-                    android:id="@+id/chips"
-                    android:layout_width="wrap_content"
+                    android:id="@+id/rail"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal" />
-            </HorizontalScrollView>
+                    android:orientation="vertical" />
+            </ScrollView>
 
-            <!-- 分类横向卡片行 -->
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/sections"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="26dp"
                 android:layout_weight="1"
-                android:layout_marginTop="4dp"
-                android:clipChildren="false"
-                android:clipToPadding="false"
-                android:paddingBottom="20dp"
-                android:scrollbars="none" />
+                android:orientation="vertical">
+
+                <!-- 顶栏：标题 / 正在播放胶囊 / 时钟 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/title"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/app_name"
+                            android:textColor="@color/text"
+                            android:textSize="22sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/subtitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="1dp"
+                            android:text="@string/loading"
+                            android:textColor="@color/dim"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/now_playing"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="20dp"
+                        android:background="@drawable/now_pill"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="14dp"
+                        android:paddingTop="6dp"
+                        android:paddingEnd="14dp"
+                        android:paddingBottom="6dp">
+
+                        <View
+                            android:id="@+id/now_dot"
+                            android:layout_width="8dp"
+                            android:layout_height="8dp"
+                            android:background="@drawable/live_dot" />
+
+                        <TextView
+                            android:id="@+id/now_text"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:ellipsize="end"
+                            android:maxWidth="240dp"
+                            android:maxLines="1"
+                            android:text="准备就绪"
+                            android:textColor="@color/text"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/clock"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="20:00"
+                        android:textColor="@color/dim"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- 纵向频道列表：只占面板左侧约七成，右侧留出播放画面（TiviMini 式第三栏留白） -->
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_marginTop="10dp"
+                    android:layout_weight="1"
+                    android:clipChildren="false">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipChildren="false"
+                    android:orientation="horizontal">
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/channel_list"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="70"
+                        android:clipToPadding="false"
+                        android:paddingStart="4dp"
+                        android:paddingEnd="4dp"
+                        android:paddingBottom="26dp"
+                        android:scrollbars="none" />
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="30" />
+                </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="34dp"
+                        android:layout_gravity="bottom"
+                        android:background="@drawable/list_fade" />
+                </FrameLayout>
+
+                <!-- 底部按键提示（TiviMini 式常驻操作说明） -->
+                <TextView
+                    android:id="@+id/key_hint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="OK 观看 · ↑↓ 选台 · ← 分组 · 数字键 直呼台号 · MENU 设置"
+                    android:textColor="@color/dim"
+                    android:textSize="11sp" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 

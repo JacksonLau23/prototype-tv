@@ -367,9 +367,10 @@ struct ChannelPanel: View {
                 ScrollViewReader { proxy in
                     ScrollView {
                         LazyVStack(spacing: 2) {
-                            ForEach(channels) { channel in
+                            ForEach(Array(channels.enumerated()), id: \.element.id) { idx, channel in
                                 ChannelRow(
                                     channel: channel,
+                                    number: idx + 1,
                                     selected: selectedID == channel.id,
                                     playing: playingID == channel.id,
                                     favorite: store.isFavorite(channel)
@@ -416,6 +417,8 @@ struct ChannelPanel: View {
 
 struct ChannelRow: View {
     let channel: Channel
+    /// v1.48：台号（当前分类内的序号，与 Android 版一致）
+    var number: Int = 0
     let selected: Bool
     let playing: Bool
     let favorite: Bool
@@ -426,6 +429,14 @@ struct ChannelRow: View {
     var body: some View {
         Button(action: onTap) {
             HStack(spacing: 10) {
+                if number > 0 {
+                    Text("\(number)")
+                        .font(.system(size: 10.5, weight: .semibold))
+                        .foregroundStyle(Theme.dim)
+                        .monospacedDigit()
+                        .frame(width: 22, alignment: .trailing)
+                }
+
                 ChannelLogo(urlString: channel.logo, name: channel.name, size: 32)
 
                 VStack(alignment: .leading, spacing: 2) {

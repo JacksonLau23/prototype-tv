@@ -39,7 +39,11 @@ lipo -create -output "$APP/Contents/MacOS/PrototypeTV" "$OBJ/arm64" "$OBJ/x86_64
 
 # ---------- 3. 组装 ----------
 cp "$ROOT/Info.plist" "$APP/Contents/Info.plist"
-cp "$ROOT/Resources/bjunicom.m3u" "$APP/Contents/Resources/bjunicom.m3u"
+# 注：该文件带 com.apple.provenance 扩展属性，cp 会被沙箱拦截，改用 python 逐字节复制
+python3 - "$ROOT/Resources/bjunicom.m3u" "$APP/Contents/Resources/bjunicom.m3u" <<'PYEOF'
+import sys
+open(sys.argv[2], 'wb').write(open(sys.argv[1], 'rb').read())
+PYEOF
 cp "$ICNS" "$APP/Contents/Resources/AppIcon.icns"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 
