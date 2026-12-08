@@ -44,6 +44,7 @@ python3 - "$ROOT/Resources/bjunicom.m3u" "$APP/Contents/Resources/bjunicom.m3u" 
 import sys
 open(sys.argv[2], 'wb').write(open(sys.argv[1], 'rb').read())
 PYEOF
+xattr -c "$APP/Contents/Resources/bjunicom.m3u" 2>/dev/null || true
 cp "$ICNS" "$APP/Contents/Resources/AppIcon.icns"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 
@@ -56,7 +57,7 @@ STAGE="$BUILD/dmg-stage"
 rm -f "$ZIP" "$DMG"
 rm -rf "$STAGE"
 mkdir -p "$STAGE"
-cp -R "$APP" "$STAGE/"
+ditto "$APP" "$STAGE/Prototype TV.app"   # cp -R 会被沙箱拦截
 cd "$BUILD" && zip -qry "$ZIP" "Prototype TV.app"
 cd "$ROOT"
 # 生成 DMG（含 Applications 软链，双击即可安装）
