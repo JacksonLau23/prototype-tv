@@ -130,6 +130,8 @@ struct SidebarView: View {
     @State private var dropTarget: SidebarCategory?
     @State private var showSubURL = false
     @State private var subURL = "https://16409.kstore.vip/tv/ngzmods.json"
+    /// v1.49：订阅叠加（保留当前频道表，把新源接在后面）
+    @State private var subMerge = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -292,13 +294,18 @@ struct SidebarView: View {
                     Text("支持 m3u / TVBox JSON / txt；kstore 订阅需设备鉴权，可能在 Mac 上无法加载。")
                         .font(.caption).foregroundStyle(.secondary)
                         .frame(width: 420, alignment: .leading)
+                    Toggle("叠加到当前频道表（不替换，同名频道并成多线路）", isOn: $subMerge)
+                        .toggleStyle(.checkbox)
+                        .font(.caption)
+                        .frame(width: 420, alignment: .leading)
                     HStack {
                         Spacer()
                         Button("取消") { showSubURL = false }
                         Button("加载") {
                             let url = subURL
+                            let merge = subMerge
                             showSubURL = false
-                            store.importSubscription(url: url)
+                            store.importSubscription(url: url, merge: merge)
                         }
                         .keyboardShortcut(.defaultAction)
                     }
@@ -517,11 +524,17 @@ struct PlayerScreen: View {
 
             if player.channel != nil {
                 PlayerSurface(player: player.player, gravity: player.videoGravity)
+                    // 切台/失败时先把旧频道的残留画面藏起来，避免「选的是中视、画面还是 CCTV-15」
+                    .opacity(player.waitingForPicture ? 0 : 1)
             } else {
                 emptyState
             }
 
-            if player.isBuffering && player.channel != nil {
+            if let c = player.channel, player.waitingForPicture {
+                waitingOverlay(channel: c)
+            }
+
+            if player.isBuffering && player.channel != nil && !player.waitingForPicture {
                 ProgressView()
                     .progressViewStyle(.circular)
                     .controlSize(.large)
@@ -559,8 +572,49 @@ struct PlayerScreen: View {
         }
     }
 
-    private var topOverlay: some View {
-        HStack(spacing: 10) {
+    /// 切台等待 / 线路失败：铺满视频区的遮罩，不让旧频道画面留在屏幕上
+    private func waitingOverlay(channel c: Channel) -> some View {
+        VStack(spacing: 12) {
+            if player.failed {
+                Image(systemName: "antenna.radiowaves.left.and.right.slash")
+                    .font(.system(size: 34, weight: .light))
+                    .foregroundStyle(Theme.accent.opacity(0.85))
+            } else {
+                ProgressView()
+                    .progressViewStyle(.circular)
+                    .controlSize(.large)
+                    .tint(Theme.accent)
+            }
+
+            Text(c.name)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(.white)
+
+            Text(player.failed
+                 ? (player.notice.isEmpty ? "这条线路没有响应，源可能已失效" : player.notice)
+                 : "正在连接…")
+                .font(.system(size: 12))
+                .foregroundStyle(player.failed ? Color(hex: 0xE8B24A) : Theme.sub)
+                .multilineTextAlignment(.center)
+
+            if player.failed {
+                Button {
+                    player.selectLine(player.lineIndex)
+                } label: {
+                    Label("重新连接", systemImage: "arrow.clockwise")
+                        .font(.system(size: 12, weight: .semibold))
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Theme.accent)
+                .padding(.top, 4)
+            }
+        }
+        .padding(28)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.black.opacity(0.94))
+    }
+
+    private var topOverlay: some View {        HStack(spacing: 10) {
             if let c = player.channel {
                 LiveDot()
                 Text(c.name)

@@ -15,6 +15,10 @@ final class PlayerEngine: ObservableObject {
     @Published private(set) var notice = ""
     @Published private(set) var isPlaying = false
     @Published private(set) var isBuffering = false
+    /// 新频道还没有出画（或彻底失败）时置 true：UI 会遮住旧频道的残留画面
+    @Published private(set) var waitingForPicture = false
+    /// 线路彻底失败（无备用线路可切）
+    @Published private(set) var failed = false
     @Published private(set) var speedText = ""
     @Published private(set) var resolutionText = ""
     /// 画面比例：0 = 自动（4:3 片源拉伸铺满），1 = 适应（保留黑边），2 = 拉伸铺满
@@ -67,6 +71,8 @@ final class PlayerEngine: ObservableObject {
         let lines = channel.playableURLs
         lineCount = lines.count
         triedLines = []
+        failed = false
+        waitingForPicture = true
         guard !lines.isEmpty else {
             notice = "该频道暂无 macOS 可播放线路"
             stop()
@@ -88,6 +94,8 @@ final class PlayerEngine: ObservableObject {
         keepUpSub = nil
         isPlaying = false
         isBuffering = false
+        waitingForPicture = false
+        failed = false
         speedText = ""
         resolutionText = ""
         stallTicks = 0
@@ -127,6 +135,8 @@ final class PlayerEngine: ObservableObject {
         stallTicks = 0
         lastTime = 0
         notice = ""
+        failed = false
+        waitingForPicture = true
 
         // YouTube 直播：地址带签名且绑 IP，先换成实时 HLS 清单再交给 AVPlayer
         if YouTubeResolver.isYouTube(urlString) {
@@ -188,6 +198,8 @@ final class PlayerEngine: ObservableObject {
                     self.fallback(reason: "线路 \(n + 1) 无法播放")
                 } else if status == .readyToPlay {
                     self.notice = ""
+                    self.waitingForPicture = false
+                    self.failed = false
                 }
             }
 
@@ -212,6 +224,9 @@ final class PlayerEngine: ObservableObject {
             notice = lines.count > 1 ? "所有线路均不可用" : reason
             isPlaying = false
             player.pause()
+            // 彻底失败：保留遮罩，不要再露出上一个频道的残留画面
+            failed = true
+            waitingForPicture = true
         }
         switching = false
     }
@@ -256,6 +271,9 @@ final class PlayerEngine: ObservableObject {
             return
         }
         let t = player.currentTime().seconds
+        if t.isFinite && t > 0.2 {
+            waitingForPicture = false
+        }
         if t.isFinite && t > 0 && abs(t - lastTime) > 0.2 {
             lastTime = t
             stallTicks = 0

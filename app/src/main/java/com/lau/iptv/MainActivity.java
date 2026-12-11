@@ -136,7 +136,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_CHIP_ORDER = "chip_order_v1";
     private static final String KEY_ASSET_VER = "asset_ver";
     /** 内置频道表版本号：每次变更内置表后 +1，自动把用户切回内置源 + 全部分类 */
-    private static final int ASSET_VER = 35;
+    private static final int ASSET_VER = 36;
     /** v1.21 实时简中字幕：旁路服务地址、开关、范围、时钟偏移 */
     private static final String KEY_SUBTITLE_ON = "subtitle_on";
     private static final String KEY_SUBTITLE_URL = "subtitle_url";
@@ -254,6 +254,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private final List<Channel> allChannels = new ArrayList<>();
+    /** v1.49：当前生效的频道表原文，用于「订阅叠加」时把新源接在后面 */
+    private String currentText = "";
     private int currentIndex = -1;   // 扁平频道序号
     private int lineIndex = 0;
     private int autoSwitch = 0;
@@ -791,6 +793,7 @@ public class MainActivity extends AppCompatActivity {
         if (saved == 0) {
             String bj = readAsset("bjunicom.m3u");
             if (bj != null && bj.contains("#EXTINF")) {
+                currentText = bj;
                 allChannels.clear();
                 allChannels.addAll(M3uParser.parse(bj));
                 render(false);
@@ -884,6 +887,7 @@ public class MainActivity extends AppCompatActivity {
                 return;
             }
             text = mergeExtras(resolved, src.extras, s -> main.post(() -> setStatus(s)));
+            currentText = text;
             writeFile(cacheFile(), text);
             prefs.edit().putInt(KEY_SOURCE, fi).apply();
             List<Channel> list = M3uParser.parse(text);
@@ -2275,15 +2279,22 @@ public class MainActivity extends AppCompatActivity {
 
         new AlertDialog.Builder(this)
                 .setTitle("输入订阅地址（m3u / json / txt）")
+                .setMessage("「替换」= 整表换成这个源；「叠加」= 保留现有频道表，把这个源接在后面")
                 .setView(box)
-                .setPositiveButton("加载", (d, w) -> loadCustom(input.getText().toString().trim()))
+                .setPositiveButton("替换", (d, w) -> loadCustom(input.getText().toString().trim(), false))
+                .setNeutralButton("叠加", (d, w) -> loadCustom(input.getText().toString().trim(), true))
                 .setNegativeButton("取消", null)
                 .show();
     }
 
     private void loadCustom(String url) {
+        loadCustom(url, false);
+    }
+
+    /** v1.49：merge=true 表示叠加到现有频道表，而不是整表替换 */
+    private void loadCustom(String url, final boolean merge) {
         if (url.isEmpty()) return;
-        setStatus("正在加载自定义源…");
+        setStatus(merge ? "正在加载自定义源（叠加）…" : "正在加载自定义源…");
         io.execute(() -> {
             try {
                 String text = httpGet(url);
@@ -2292,7 +2303,7 @@ public class MainActivity extends AppCompatActivity {
                     main.post(() -> setStatus("这个订阅没解析出频道（支持 m3u/json/txt）"));
                     return;
                 }
-                applyPlaylistText(resolved, "自定义源");
+                applyPlaylistText(resolved, merge ? "自定义源（叠加）" : "自定义源", merge);
             } catch (Exception e) {
                 main.post(() -> setStatus("加载失败：" + brief(e.getMessage())));
             }
@@ -2308,28 +2319,58 @@ public class MainActivity extends AppCompatActivity {
 
     /** v1.27：把一段 m3u 文本解析并应用为当前频道表（链接/文件/扫码推源共用） */
     private void applyPlaylistText(String text, final String label) {
+        applyPlaylistText(text, label, false);
+    }
+
+    /**
+     * v1.49：merge=true 时把新源「叠加」到当前频道表之后（同名频道自动并成多线路），
+     * 而不是整表替换——这样才能挂第三方订阅又不丢港澳台/海外。
+     */
+    private void applyPlaylistText(String text, final String label, final boolean merge) {
         if (text == null || text.trim().isEmpty()) {
             main.post(() -> setStatus("播放列表是空的"));
             return;
         }
         try {
-            List<Channel> list = M3uParser.parse(text);
+            String base = merge ? currentBaseText() : "";
+            String combined = merge && !base.isEmpty() ? base + "\n" + text : text;
+            List<Channel> list = M3uParser.parse(combined);
             if (list.isEmpty()) {
                 main.post(() -> setStatus("没解析到频道，检查下 m3u 格式"));
                 return;
             }
-            writeFile(cacheFile(), text);
+            final int added = list.size() - (merge ? M3uParser.parse(base).size() : 0);
+            writeFile(cacheFile(), combined);
             main.post(() -> {
+                currentText = combined;
                 allChannels.clear();
                 allChannels.addAll(list);
                 render(true);
                 buildChips();
                 play(0);
-                setStatus(label + " · " + list.size() + " 个频道");
+                if (merge) {
+                    setStatus(label + " · 叠加 " + Math.max(added, 0) + " 个新频道，共 " + list.size() + " 个");
+                } else {
+                    setStatus(label + " · " + list.size() + " 个频道");
+                }
             });
         } catch (Exception e) {
             main.post(() -> setStatus("解析失败：" + brief(e.getMessage())));
         }
+    }
+
+    /** 叠加用的底表：内存里的原文优先，其次磁盘缓存，最后回退内置表 */
+    private String currentBaseText() {
+        if (currentText != null && currentText.contains("#EXTINF")) return currentText;
+        try {
+            File f = cacheFile();
+            if (f != null && f.exists()) {
+                String s = readFile(f);
+                if (s != null && s.contains("#EXTINF")) return s;
+            }
+        } catch (Exception ignored) { }
+        String bj = readAsset("bjunicom.m3u");
+        return bj == null ? "" : bj;
     }
 
     /** v1.27：从本机文件选择 m3u 导入 */
@@ -2369,7 +2410,15 @@ public class MainActivity extends AppCompatActivity {
                     main.post(() -> setStatus("文件不是可识别的 m3u/json/txt 订阅"));
                     return;
                 }
-                applyPlaylistText(resolved, "文件导入");
+                // v1.49：文件导入同样支持叠加
+                final String r = resolved;
+                main.post(() -> new AlertDialog.Builder(MainActivity.this)
+                        .setTitle("导入方式")
+                        .setMessage("「替换」= 整表换成这个文件；「叠加」= 保留现有频道表，把文件里的频道接在后面")
+                        .setPositiveButton("替换", (d, w) -> applyPlaylistText(r, "文件导入", false))
+                        .setNeutralButton("叠加", (d, w) -> applyPlaylistText(r, "文件导入", true))
+                        .setNegativeButton("取消", null)
+                        .show());
             } catch (Exception e) {
                 main.post(() -> setStatus("读取文件失败：" + brief(e.getMessage())));
             }
@@ -2765,6 +2814,19 @@ public class MainActivity extends AppCompatActivity {
         try (FileOutputStream out = new FileOutputStream(f)) {
             out.write(text.getBytes(StandardCharsets.UTF_8));
         } catch (Exception ignored) {
+        }
+    }
+
+    /** v1.49：读回已缓存的频道表原文（订阅叠加用） */
+    private String readFile(File f) {
+        try (java.io.FileInputStream in = new java.io.FileInputStream(f)) {
+            ByteArrayOutputStream buf = new ByteArrayOutputStream();
+            byte[] b = new byte[8192];
+            int n;
+            while ((n = in.read(b)) > 0) buf.write(b, 0, n);
+            return new String(buf.toByteArray(), StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            return null;
         }
     }
 

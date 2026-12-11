@@ -184,21 +184,24 @@ final class ChannelStore: ObservableObject {
         errorText = "找不到内置频道表 bjunicom.m3u"
     }
 
-    func importPlaylist(from url: URL) {
+    /// v1.49：当前生效的频道表原文，用于「订阅叠加」
+    private var rawText = ""
+
+    func importPlaylist(from url: URL, merge: Bool = false) {
         do {
             let text = try String(contentsOf: url, encoding: .utf8)
-            apply(text, name: url.deletingPathExtension().lastPathComponent)
+            apply(text, name: url.deletingPathExtension().lastPathComponent, merge: merge)
         } catch {
             errorText = "导入失败：\(error.localizedDescription)"
         }
     }
 
-    func importPlaylist(text: String, name: String) {
-        apply(text, name: name)
+    func importPlaylist(text: String, name: String, merge: Bool) {
+        apply(text, name: name, merge: merge)
     }
 
     /// 从订阅 URL 加载（m3u / TVBox json / txt），在后台抓取并解析，主线程回填。
-    func importSubscription(url: String) {
+    func importSubscription(url: String, merge: Bool = false) {
         guard let u = URL(string: url), ["http", "https"].contains(u.scheme?.lowercased() ?? "") else {
             errorText = "请输入 http(s) 开头的订阅地址"
             return
@@ -224,7 +227,7 @@ final class ChannelStore: ObservableObject {
             }
             Task { @MainActor in
                 if let m3u = resolved {
-                    self.apply(m3u, name: "订阅 · \(u.host ?? "")")
+                    self.apply(m3u, name: "订阅 · \(u.host ?? "")", merge: merge)
                 } else {
                     self.errorText = "这个订阅没解析出频道（支持 m3u/json/txt）"
                 }
@@ -232,17 +235,25 @@ final class ChannelStore: ObservableObject {
         }.resume()
     }
 
-    private func apply(_ text: String, name: String) {
+    private func apply(_ text: String, name: String, merge: Bool = false) {
         // v1.43：json / txt 订阅先归一成 m3u
         let m3u = text.contains("#EXTINF") ? text : (SubscriptionResolver.resolve(text) ?? text)
-        let parsed = M3uParser.parse(m3u)
+        // v1.49：叠加模式把新源接在当前频道表后面，同名频道由解析器并成多线路
+        let combined = (merge && rawText.contains("#EXTINF")) ? rawText + "\n" + m3u : m3u
+        let parsed = M3uParser.parse(combined)
         guard !parsed.isEmpty else {
             errorText = "频道表解析结果为空"
             return
         }
+        let before = merge ? all.count : 0
+        rawText = combined
         all = parsed
         index = Dictionary(uniqueKeysWithValues: parsed.map { ($0.id, $0) })
-        sourceName = "\(name) · \(parsed.count) 频道 / \(parsed.reduce(0) { $0 + $1.urls.count }) 线路"
+        if merge {
+            sourceName = "\(name) · 叠加 \(max(parsed.count - before, 0)) 个新频道，共 \(parsed.count) 个"
+        } else {
+            sourceName = "\(name) · \(parsed.count) 频道 / \(parsed.reduce(0) { $0 + $1.urls.count }) 线路"
+        }
         errorText = nil
     }
 
