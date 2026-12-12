@@ -532,13 +532,18 @@ public class MainActivity extends AppCompatActivity {
             source.addTransferListener(speedMeter);
             return source;
         };
-        // v1.40：Android 5.0/5.1 电视的系统解码器在配置 MP3 音轨时会触发
-        // libstagefright ACodec.cpp CHECK_EQ(getParameter(OMX_IndexParamAudioMp3), OK) 原生断言，
-        // 直接杀掉整个进程（Java 层 catch 不到）。对 API<=22 屏蔽 MP3 解码器与直通路径：
-        // 播放器会跳过 MP3 音轨，含 AAC 音轨的直播流自动选 AAC，不会再把音频交给系统 MP3 组件。
+        // v1.40：Android 5.0/5.1 电视的系统解码器在配置 MPEG 音频（MP1/MP2/MP3）音轨时
+        // 会触发 libstagefright ACodec.cpp CHECK_EQ(getParameter(OMX_IndexParamAudioMp3), OK)
+        // 原生断言，直接杀掉整个进程（Java 层 catch 不到）。
+        // v1.50：1.40 只挡了 audio/mpeg(MP3)，央视换源后的 MPEG-1 Layer II(audio/mpeg-L2)
+        // 仍走同一断言导致启动即崩，故扩大到整个 MPEG 音频族，并加音轨首选 AAC 的第三层防御。
         final boolean blockMp3 = android.os.Build.VERSION.SDK_INT <= 22;
+        final java.util.function.Predicate<String> isLegacyMpegAudio = mime ->
+                MimeTypes.AUDIO_MPEG.equals(mime)
+                        || MimeTypes.AUDIO_MPEG_L1.equals(mime)
+                        || MimeTypes.AUDIO_MPEG_L2.equals(mime);
         MediaCodecSelector safeCodecSelector = (mime, secure, tunneling) -> {
-            if (blockMp3 && MimeTypes.AUDIO_MPEG.equals(mime)) {
+            if (blockMp3 && isLegacyMpegAudio.test(mime)) {
                 return Collections.emptyList();
             }
             return MediaCodecSelector.DEFAULT.getDecoderInfos(mime, secure, tunneling);
@@ -561,17 +566,17 @@ public class MainActivity extends AppCompatActivity {
                                 (format, attrs) -> AudioOffloadSupport.DEFAULT_UNSUPPORTED)
                         .build();
                 if (!blockMp3) return base;
-                // 双保险：阻止 MP3 走 AudioTrack 直通，强制播放器不去选 MP3 音轨
+                // 双保险：阻止 MPEG 音频走 AudioTrack 直通，强制播放器不去选这些音轨
                 return new ForwardingAudioSink(base) {
                     @Override
                     public boolean supportsFormat(Format format) {
-                        if (MimeTypes.AUDIO_MPEG.equals(format.sampleMimeType)) return false;
+                        if (isLegacyMpegAudio.test(format.sampleMimeType)) return false;
                         return super.supportsFormat(format);
                     }
 
                     @Override
                     public int getFormatSupport(Format format) {
-                        if (MimeTypes.AUDIO_MPEG.equals(format.sampleMimeType)) return 0;
+                        if (isLegacyMpegAudio.test(format.sampleMimeType)) return 0;
                         return super.getFormatSupport(format);
                     }
                 };
@@ -581,6 +586,13 @@ public class MainActivity extends AppCompatActivity {
                 .setRenderersFactory(renderers)
                 .setMediaSourceFactory(new DefaultMediaSourceFactory(ds))
                 .build();
+        // 第三层防御：老设备上强制首选 AAC 音轨，含 AAC 的直播流不会再选中 MPEG 音轨。
+        if (blockMp3) {
+            player.setTrackSelectionParameters(
+                    player.getTrackSelectionParameters().buildUpon()
+                            .setPreferredAudioMimeTypes(MimeTypes.AUDIO_AAC)
+                            .build());
+        }
         playerView.setPlayer(player);
 
         // RTSP 强制走 TCP 交织传输（UDP 在运营商 IPTV 网段收不到包）
