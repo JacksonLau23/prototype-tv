@@ -6,7 +6,11 @@ YouTube TV 官方版式的 Android TV 直播应用。内置全网抓取、逐条
 
 ## 特性
 
-- 🆕 **v1.50：彻底修复 Android 5.x 电视启动即崩（MPEG 音频原生断言）**
+- 🆕 **v1.51：修复 1.50 在 Android 5.0 上的启动崩溃（NoClassDefFoundError）**
+  - 1.50 的 MPEG 音频判断用了 Java 8 的 `java.util.function.Predicate`，API 21 无该类，启动即 `NoClassDefFoundError`；改为普通静态方法，兼容 Android 5.0
+  - 保留 1.50 的三层防御：API ≤ 22 屏蔽整个 MPEG 音频族（MP1/MP2/MP3）+ 拒绝 AudioSink 直通 + 强制首选 AAC；Android 6.0+ 行为不变
+
+- **v1.50：彻底修复 Android 5.x 电视启动即崩（MPEG 音频原生断言）**
   - 1.40 只屏蔽了 MP3（`audio/mpeg`），央视换源后的 MPEG-1 Layer II（`audio/mpeg-L2`）仍会触发 `libstagefright ACodec.cpp` 的 `OMX_IndexParamAudioMp3` 断言，被系统直接杀进程
   - 现在对 API ≤ 22 屏蔽**整个 MPEG 音频族**（MP1 / MP2 / MP3）+ 拒绝 AudioSink 直通 + 强制首选 AAC 音轨三层防御；Android 6.0+ 行为不变
 

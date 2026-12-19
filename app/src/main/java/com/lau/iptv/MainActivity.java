@@ -437,6 +437,14 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /** 老设备需要屏蔽的 MPEG 音频族（MP1/MP2/MP3），都走同一条 OMX_IndexParamAudioMp3 崩溃路径。
+     *  用静态方法而非 java.util.function.Predicate：API 21 无该类，lambda 会 NoClassDefFoundError。 */
+    private static boolean isLegacyMpegAudio(String mime) {
+        return MimeTypes.AUDIO_MPEG.equals(mime)
+                || MimeTypes.AUDIO_MPEG_L1.equals(mime)
+                || MimeTypes.AUDIO_MPEG_L2.equals(mime);
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -538,12 +546,8 @@ public class MainActivity extends AppCompatActivity {
         // v1.50：1.40 只挡了 audio/mpeg(MP3)，央视换源后的 MPEG-1 Layer II(audio/mpeg-L2)
         // 仍走同一断言导致启动即崩，故扩大到整个 MPEG 音频族，并加音轨首选 AAC 的第三层防御。
         final boolean blockMp3 = android.os.Build.VERSION.SDK_INT <= 22;
-        final java.util.function.Predicate<String> isLegacyMpegAudio = mime ->
-                MimeTypes.AUDIO_MPEG.equals(mime)
-                        || MimeTypes.AUDIO_MPEG_L1.equals(mime)
-                        || MimeTypes.AUDIO_MPEG_L2.equals(mime);
         MediaCodecSelector safeCodecSelector = (mime, secure, tunneling) -> {
-            if (blockMp3 && isLegacyMpegAudio.test(mime)) {
+            if (blockMp3 && isLegacyMpegAudio(mime)) {
                 return Collections.emptyList();
             }
             return MediaCodecSelector.DEFAULT.getDecoderInfos(mime, secure, tunneling);
@@ -570,13 +574,13 @@ public class MainActivity extends AppCompatActivity {
                 return new ForwardingAudioSink(base) {
                     @Override
                     public boolean supportsFormat(Format format) {
-                        if (isLegacyMpegAudio.test(format.sampleMimeType)) return false;
+                        if (isLegacyMpegAudio(format.sampleMimeType)) return false;
                         return super.supportsFormat(format);
                     }
 
                     @Override
                     public int getFormatSupport(Format format) {
-                        if (isLegacyMpegAudio.test(format.sampleMimeType)) return 0;
+                        if (isLegacyMpegAudio(format.sampleMimeType)) return 0;
                         return super.getFormatSupport(format);
                     }
                 };
